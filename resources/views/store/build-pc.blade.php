@@ -1,12 +1,14 @@
 <x-app-layout>
+    <x-slot name="title">Build your PC | Computer Boss Davao</x-slot>
+
     <x-slot name="header">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-purple-700">Custom configuration</p>
-                <h1 class="mt-1 text-2xl font-black text-gray-900">Build your PC</h1>
+                <h1 class="store-page-title">Build your PC</h1>
+                <p class="mt-1 text-sm text-gray-600">Pick your parts and submit a custom build request.</p>
             </div>
             @auth
-                <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-purple-700 hover:underline">View my orders and builds</a>
+                <a href="{{ route('dashboard') }}" class="store-text-link">View my orders and builds <x-store.icon name="arrow-right" /></a>
             @endauth
         </div>
     </x-slot>
@@ -95,7 +97,7 @@
                             <textarea id="build-notes" name="notes" rows="3" maxlength="2000" placeholder="Budget, intended use, or other preferences" class="mt-2 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">{{ old('notes', $pendingBuild['notes'] ?? '') }}</textarea>
                         </label>
                         <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <button type="submit" class="inline-flex justify-center rounded-xl bg-purple-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">Submit build request</button>
+                            <button type="submit" class="store-button store-button-dark">Submit build request</button>
                             <p class="text-xs text-gray-500">
                                 Estimated price uses the selected catalog parts. Additional notes are not included; our team will confirm the final quote.
                                 @guest

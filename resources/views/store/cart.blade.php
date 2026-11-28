@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-slot name="title">Your Cart | Computer Boss Davao</x-slot>
+
     @php
         /** @var \Illuminate\Support\ViewErrorBag $errors */
         $cartVat = \App\Support\PhilippineVat::breakdown((float) $subtotal);
@@ -6,8 +8,7 @@
 
     <x-slot name="header">
         <div>
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-purple-600">Your selections</p>
-            <h2 class="mt-1 text-2xl font-black text-gray-900">{{ __('Your Cart') }}</h2>
+            <h1 class="store-page-title">{{ __('Your Cart') }}</h1>
         </div>
     </x-slot>
 
@@ -29,7 +30,7 @@
                 <div class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                     <h3 class="text-xl font-bold text-gray-900">Your cart is empty</h3>
                     <p class="mt-2 text-sm text-gray-500">Browse the shop and add products to get started.</p>
-                    <a href="{{ route('store.accessories') }}" class="mt-5 inline-flex rounded-lg bg-purple-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-purple-800">
+                    <a href="{{ route('store.categories') }}" class="store-button store-button-dark mt-5">
                         Browse products
                     </a>
                 </div>
@@ -106,7 +107,7 @@
                                 <span>₱{{ number_format($cartVat['total'], 2) }}</span>
                             </div>
                         </div>
-                        <a href="{{ route('checkout.index') }}" class="mt-5 inline-flex w-full justify-center rounded-xl bg-purple-700 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                        <a href="{{ route('checkout.index') }}" class="store-button store-button-dark mt-5 w-full">
                             Proceed to checkout
                         </a>
                         <p class="mt-3 text-center text-xs leading-relaxed text-gray-500">Review your shipping and billing details before placing the order.</p>

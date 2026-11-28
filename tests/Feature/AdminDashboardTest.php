@@ -307,7 +307,7 @@ class AdminDashboardTest extends TestCase
 
         $this->assertStringContainsString('My Orders', $navigation);
         $this->assertStringContainsString('href="'.route('dashboard').'"', $navigation);
-        $this->assertStringContainsString('Cart', $navigation);
+        $this->assertStringContainsString('aria-label="Shopping cart, 0 items"', $content);
         $this->assertStringNotContainsString('Stock In', $navigation);
         $this->assertStringNotContainsString('Quotations', $navigation);
     }

@@ -6,32 +6,31 @@
 
     @if($isStaff)
         <x-slot name="header">
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <h1 class="store-page-title">
                     {{ __('Admin Dashboard') }}
-                </h2>
+                </h1>
 
-                <a href="{{ route('home') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-600 hover:text-purple-600">
-                    Go back to Main Dashboard
+                <a href="{{ route('home') }}" class="store-button store-button-light">
+                    <x-store.icon name="arrow-left" /> Go back to Main Dashboard
                 </a>
             </div>
         </x-slot>
 
         <div class="py-6">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="store-container space-y-6">
                 @if (session('status'))
                     <div role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</div>
                 @endif
                 @if ($errors->any())
                     <div role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $errors->first() }}</div>
                 @endif
-                <section class="relative overflow-hidden rounded-2xl bg-black text-white shadow-xl">
-                    <div class="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.55),transparent_55%)]"></div>
-                    <div class="relative p-8 lg:p-10">
+                <section class="dashboard-overview">
+                    <div class="p-3 sm:p-6 lg:p-8">
                         <div class="flex flex-col gap-6">
                             <div class="flex flex-col rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm sm:p-5">
                                 <div class="mb-3 flex items-center justify-between lg:mb-4">
-                                    <span class="text-sm font-bold uppercase tracking-wide text-purple-300">Today</span>
+                                    <h2 class="dashboard-overview-title">Today</h2>
                                     <span class="rounded-full bg-emerald-500/20 px-2 py-1 text-[10px] font-bold uppercase text-emerald-300">Live</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -57,10 +56,10 @@
                             </div>
                             <div class="flex min-w-0 flex-col rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
                                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                                    <h1 class="text-xl font-black text-white">Customer Orders</h1>
+                                    <h2 id="dashboard-customer-orders" class="text-xl font-black text-white">Customer Orders</h2>
                                     <span class="rounded-full bg-purple-500/20 px-3 py-1 text-xs font-bold text-purple-200">{{ $totalOrders }} order(s)</span>
                                 </div>
-                                <div class="max-h-[22rem] overflow-y-auto rounded-lg border border-white/10">
+                                <div class="dashboard-table-scroll max-h-[22rem] overflow-auto rounded-lg border border-white/10" role="region" aria-labelledby="dashboard-customer-orders" tabindex="0">
                                     <table class="w-full table-fixed text-left text-xs text-gray-200 sm:text-sm">
                                         <thead class="sticky top-0 z-10 bg-gray-900 text-[10px] uppercase text-gray-300 sm:text-xs">
                                             <tr><th class="w-[8%] px-2 py-3 sm:px-4">Order</th><th class="w-[16%] px-2 py-3 sm:px-4">Customer</th><th class="w-[16%] px-2 py-3 sm:px-4">Items</th><th class="w-[10%] px-2 py-3 sm:px-4">Date</th><th class="w-[10%] px-2 py-3 text-right sm:px-4">Total</th><th class="w-[17%] px-2 py-3 sm:px-4">Payment / Fulfillment</th><th class="w-[23%] px-2 py-3 sm:px-4">Status / Action</th></tr>

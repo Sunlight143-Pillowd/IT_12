@@ -1,128 +1,107 @@
 @php
     $currentFilter = $filter ?? 'all';
+    $filterRoute = match ($type) {
+        'desktop' => 'store.desktops',
+        'laptop' => 'store.laptops',
+        'accessory' => 'store.accessories',
+        'category' => 'store.category',
+        default => 'store.special-offers',
+    };
 @endphp
 
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ $title }}
-            </h2>
+    <x-slot name="title">{{ $title }} | Computer Boss Davao</x-slot>
 
+    <div class="store-container store-collection">
+        <nav class="store-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}">Store</a>
+            <x-store.icon name="arrow-right" />
             @if ($type === 'category')
-                <a href="{{ route('store.categories') }}" class="inline-flex items-center rounded-lg border border-purple-600 bg-white px-4 py-2 text-sm font-semibold text-purple-700 transition hover:bg-purple-50">
-                    Back to Categories
-                </a>
+                <a href="{{ route('store.categories') }}">Categories</a>
+                <x-store.icon name="arrow-right" />
             @endif
-        </div>
-    </x-slot>
+            <span aria-current="page">{{ $title }}</span>
+        </nav>
 
-    <div class="py-4">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p class="mb-6 text-sm text-gray-500">{{ $description }}</p>
-            <p class="mb-6 text-xs font-medium text-gray-500">Displayed prices include 12% Philippine VAT.</p>
+        <header class="store-collection-heading">
+            <h1>{{ $title }}</h1>
+            <p>{{ $description }}</p>
+        </header>
 
-            @if (session('status'))
-                <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
-                    {{ session('status') }}
-                </div>
-            @endif
+        @if (session('status'))
+            <p class="store-notice store-notice-success" role="status">{{ session('status') }}</p>
+        @endif
+        @if ($errors->has('quantity') || $errors->has('image'))
+            <p class="store-notice store-notice-error" role="alert">{{ $errors->first('quantity') ?: $errors->first('image') }}</p>
+        @endif
 
-            @if ($errors->has('quantity'))
-                <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-                    {{ $errors->first('quantity') }}
-                </div>
-            @endif
-
-            @if ($errors->has('image'))
-                <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-                    {{ $errors->first('image') }}
-                </div>
-            @endif
-
-            <div class="mb-8 flex flex-wrap gap-2">
+        @if (count($filters) > 1)
+            <nav aria-label="Filter products" class="store-filters">
                 @foreach ($filters as $value => $label)
                     @php
-                        $routeName = match ($type) {
-                            'desktop' => 'store.desktops',
-                            'laptop' => 'store.laptops',
-                            'accessory' => 'store.accessories',
-                            'category' => 'store.category',
-                            default => 'store.special-offers',
-                        };
                         $routeParameters = $type === 'category'
                             ? ['categorySlug' => $categorySlug]
                             : ($value === 'all' ? [] : ['filter' => $value]);
                     @endphp
-
-                    <a href="{{ route($routeName, $routeParameters) }}"
-                       class="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none {{ $currentFilter === $value ? 'border-purple-600 bg-purple-600 text-white' : 'border-gray-300 text-gray-700 hover:border-purple-400' }}">
-                        {{ $label }}
-                    </a>
+                    <a href="{{ route($filterRoute, $routeParameters) }}"
+                       @if ($currentFilter === $value) aria-current="true" @endif>{{ $label }}</a>
                 @endforeach
-            </div>
+            </nav>
+        @endif
 
-            <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                @forelse ($products as $product)
-                    @php($availableStock = $product->availableStock())
-                    <div class="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 motion-reduce:transition-none hover:-translate-y-1 hover:shadow-lg">
-                        <div data-photo-card class="relative h-52 bg-gray-100">
-                            @if ($product->image_path)
-                                <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" class="h-full w-full object-contain">
-                            @else
-                                <img data-product-photo-preview alt="{{ $product->name }}" class="hidden h-full w-full object-contain">
-                                <div data-product-photo-placeholder class="flex h-full items-center justify-center text-sm text-gray-500" aria-label="No product photo available">
-                                    Photo unavailable
-                                </div>
-                                @if (Auth::user()?->isAdmin())
-                                    <form method="POST" action="{{ route('inventory.products.image', $product) }}" enctype="multipart/form-data" class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3">
-                                        @csrf
-                                        <label class="inline-flex cursor-pointer items-center gap-2 rounded bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-gray-800 shadow transition hover:bg-purple-100 hover:text-purple-800">
-                                            <span>Upload Photo</span>
-                                            <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/bmp,image/webp" required class="sr-only" onchange="previewProductPhoto(this)">
-                                        </label>
-                                        <button type="submit" data-product-photo-submit class="hidden rounded bg-purple-700 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow transition hover:bg-purple-800">Save Photo</button>
-                                    </form>
-                                @endif
-                            @endif
-                        </div>
-                        <div class="flex flex-1 flex-col p-4">
-                            <h3 class="text-xl font-bold text-gray-900">{{ $product->name }}</h3>
-                            @if (! empty(trim((string) $product->description)))
-                                <p class="mt-2 text-sm leading-6 text-gray-600">{{ $product->description }}</p>
-                            @endif
-                            <div class="mt-auto flex items-center justify-between pt-4">
-                                <span class="text-lg font-black text-purple-600">₱{{ number_format($product->price, 0) }}</span>
-                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $availableStock <= $product->low_stock_threshold ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700' }}">{{ $availableStock }} in stock</span>
+        <div class="store-results-header">
+            <p>{{ $products->count() }} {{ Str::plural('product', $products->count()) }}</p>
+            <p>Displayed prices include 12% Philippine VAT.</p>
+        </div>
+
+        <div class="store-product-grid">
+            @forelse ($products as $product)
+                @php($availableStock = $product->availableStock())
+                <article class="store-product-card" x-data="{ preview: null }">
+                    <div class="store-product-media">
+                        @if ($product->image_path)
+                            <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy">
+                        @else
+                            <template x-if="preview">
+                                <img :src="preview" alt="{{ $product->name }}">
+                            </template>
+                            <div class="store-image-fallback" x-show="!preview">
+                                <x-store.icon name="box" />
+                                <span>Photo unavailable</span>
                             </div>
-                            <x-store.cart-controls :product="$product" :available-stock="$availableStock" />
+                            @if (Auth::user()?->hasPermission('inventory.manage'))
+                                <form method="POST" action="{{ route('inventory.products.image', $product) }}" enctype="multipart/form-data" class="store-category-upload">
+                                    @csrf
+                                    <label>
+                                        <span>Upload Photo</span>
+                                        <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/bmp,image/webp" required class="sr-only"
+                                               @change="if (preview) URL.revokeObjectURL(preview); preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null">
+                                    </label>
+                                    <button type="submit" x-show="preview" x-cloak>Save Photo</button>
+                                </form>
+                            @endif
+                        @endif
+                    </div>
+                    <div class="store-product-body">
+                        <h2>{{ $product->name }}</h2>
+                        @if (filled($product->description))
+                            <p>{{ $product->description }}</p>
+                        @endif
+                        <div class="store-product-meta">
+                            <strong>₱{{ number_format($product->price, 0) }}</strong>
+                            <span @class(['store-stock', 'store-stock-low' => $availableStock <= $product->low_stock_threshold])>{{ $availableStock }} in stock</span>
                         </div>
+                        <x-store.cart-controls :product="$product" :available-stock="$availableStock" />
                     </div>
-                @empty
-                    <div class="col-span-full rounded border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center text-gray-500">
-                        No stock available.
-                    </div>
-                @endforelse
-            </div>
+                </article>
+            @empty
+                <div class="store-empty">
+                    <x-store.icon name="box" />
+                    <h2>No stock available.</h2>
+                    <p>Choose another category to see what’s in stock.</p>
+                    <a href="{{ route('store.categories') }}" class="store-text-link">Browse categories <x-store.icon name="arrow-right" /></a>
+                </div>
+            @endforelse
         </div>
     </div>
-
-<script>
-    function previewProductPhoto(input) {
-        const file = input.files?.[0];
-        const card = input.closest('[data-photo-card]');
-        const image = card?.querySelector('[data-product-photo-preview]');
-        const placeholder = card?.querySelector('[data-product-photo-placeholder]');
-        const submitButton = card?.querySelector('[data-product-photo-submit]');
-
-        if (!file || !image || !placeholder || !submitButton) {
-            return;
-        }
-
-        image.src = URL.createObjectURL(file);
-        image.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        submitButton.classList.remove('hidden');
-    }
-</script>
 </x-app-layout>

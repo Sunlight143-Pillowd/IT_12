@@ -46,7 +46,7 @@ class StorefrontCatalogTest extends TestCase
         $this->get('/')
             ->assertSee('Boss Wireless Mouse')
             ->assertSee('Special offer')
-            ->assertSee('COMPUTER BOSS DAVAO')
+            ->assertSeeText('COMPUTER BOSS DAVAO')
             ->assertSee('data-product-carousel', false)
             ->assertSee('aria-roledescription="carousel"', false)
             ->assertDontSee('Product image coming soon');
@@ -85,8 +85,7 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('aria-label="Product carousel"', false)
             ->assertDontSee('Toggle product navigation')
             ->assertSee('aria-label="Product navigation"', false)
-            ->assertSee('flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-100 py-2', false)
-            ->assertSee('START NOW')
+            ->assertSee('Build your')
             ->assertDontSee('Computer Boss Davao: your go-to shop for gaming PCs, parts, and accessories.')
             ->assertDontSee('Add to cart')
             ->assertDontSee('Featured Products')
@@ -94,26 +93,29 @@ class StorefrontCatalogTest extends TestCase
             ->assertDontSee('<<<<<<< HEAD')
             ->assertDontSee('=======')
             ->assertDontSee('>>>>>>>')
-            ->assertSee('<a href="'.route('login').'" class="inline-flex items-center whitespace-nowrap text-xs font-bold uppercase tracking-wide hover:text-purple-700">Sign In</a>', false)
-            ->assertSee('<a href="'.route('register').'" class="inline-flex items-center whitespace-nowrap text-xs font-bold uppercase tracking-wide hover:text-purple-700">Register</a>', false);
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertSee('Sign In')
+            ->assertSee('href="'.route('register').'"', false)
+            ->assertSee('Register');
 
         $matchedProductNavigation = preg_match('/<nav aria-label="Product navigation"[^>]*>(.*?)<\/nav>/s', $response->getContent(), $productNavigation);
 
         $this->assertSame(1, $matchedProductNavigation);
         $this->assertArrayHasKey(1, $productNavigation);
-        $this->assertStringContainsString('DESKTOPS', $productNavigation[1]);
-        $this->assertStringContainsString('OFFERS', $productNavigation[1]);
+        $this->assertStringContainsString('Desktops', $productNavigation[1]);
+        $this->assertStringContainsString('Special offers', $productNavigation[1]);
         $this->assertStringNotContainsString('Sign in', $productNavigation[1]);
         $this->assertStringNotContainsString('Register', $productNavigation[1]);
         $this->assertStringNotContainsString('Dashboard', $productNavigation[1]);
-        $this->assertStringContainsString('BUILD PC', $productNavigation[1]);
+        $this->assertStringContainsString('Build PC', $productNavigation[1]);
         $this->assertStringNotContainsString('Cart', $productNavigation[1]);
     }
 
     public function test_guest_can_open_customer_build_page_from_homepage_navigation(): void
     {
         $this->get(route('home'))
-            ->assertSee('<a href="'.route('buildpc.customer').'" class="shrink-0 whitespace-nowrap hover:text-purple-700">BUILD PC</a>', false);
+            ->assertSee('href="'.route('buildpc.customer').'"', false)
+            ->assertSee('Build PC');
 
         $this->get(route('buildpc.customer'))
             ->assertOk()
@@ -136,8 +138,8 @@ class StorefrontCatalogTest extends TestCase
 
         $content = $this->get(route('home'))
             ->assertOk()
-            ->assertSee('group-hover:visible', false)
-            ->assertSee('group-focus-within:visible', false)
+            ->assertSee('<summary', false)
+            ->assertSee('All categories')
             ->assertSee('href="'.route('store.category', ['categorySlug' => 'graphics-cards']).'"', false)
             ->assertSee('href="'.route('store.category', ['categorySlug' => 'monitors']).'"', false)
             ->getContent();
@@ -216,7 +218,6 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('Show Carousel Gaming PC')
             ->assertSee('Show Carousel Graphics Card')
             ->assertSee('slides[activeSlide]?.name', false)
-            ->assertSee('slides[activeSlide]?.description', false)
             ->assertSee('Special offer')
             ->assertDontSee('Add to cart')
             ->assertDontSee('Featured product');
@@ -313,13 +314,11 @@ class StorefrontCatalogTest extends TestCase
         libxml_clear_errors();
         libxml_use_internal_errors($previousLibxmlErrorHandling);
         $xpath = new \DOMXPath($document);
-        $layout = $xpath->query('//body/div[contains(concat(" ", normalize-space(@class), " "), " min-h-screen ")]')->item(0);
+        $layout = $xpath->query('//body/div[header//nav[@aria-label="Primary navigation"]]')->item(0);
 
         $response->assertOk();
         $this->assertNotNull($layout);
-        $this->assertSame($layout, $xpath->query('//body/div[contains(concat(" ", normalize-space(@class), " "), " min-h-screen ")]/nav')->item(0)?->parentNode);
-        $this->assertSame($layout, $xpath->query('//body/div[contains(concat(" ", normalize-space(@class), " "), " min-h-screen ")]/header')->item(0)?->parentNode);
-        $this->assertSame($layout, $xpath->query('//body/div[contains(concat(" ", normalize-space(@class), " "), " min-h-screen ")]/main')->item(0)?->parentNode);
+        $this->assertSame(1, $xpath->query('./main[@id="main-content"]//h1', $layout)->length);
     }
 
     public function test_category_page_shows_full_category_photos_without_upload_buttons(): void
@@ -385,8 +384,8 @@ class StorefrontCatalogTest extends TestCase
 
         $content = $this->get(route('store.desktops'))
             ->assertOk()
-            ->assertSee('group-hover:visible', false)
-            ->assertSee('group-focus-within:visible', false)
+            ->assertSee('<summary', false)
+            ->assertSee('All categories')
             ->assertSee('href="'.route('store.category', ['categorySlug' => 'graphics-cards']).'"', false)
             ->assertSee('href="'.route('store.category', ['categorySlug' => 'monitors']).'"', false)
             ->getContent();
@@ -761,9 +760,8 @@ class StorefrontCatalogTest extends TestCase
 
         $this->get('/categories/psu')
             ->assertSee('750W Power Supply')
-            ->assertSee('Back to Categories')
-            ->assertSee(route('store.categories'), false)
-            ->assertSee('border border-purple-600 bg-white px-4 py-2 text-sm font-semibold text-purple-700', false)
+            ->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('<a href="'.route('store.categories').'">Categories</a>', false)
             ->assertDontSee('B550 Motherboard')
             ->assertDontSee('1TB NVMe Drive');
         $this->get('/categories/mother-board')

@@ -1,11 +1,13 @@
 <x-app-layout>
+    <x-slot name="title">Edit your build | Computer Boss Davao</x-slot>
+
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.2em] text-purple-700">Custom configuration</p>
-                <h1 class="mt-1 text-2xl font-black text-gray-900">Edit your build</h1>
+                <h1 class="store-page-title">Edit your build</h1>
             </div>
-            <a href="{{ route('buildpc.customer') }}" class="text-sm font-semibold text-purple-700 hover:underline">Back to build page</a>
+            <a href="{{ route('buildpc.customer') }}" class="store-text-link"><x-store.icon name="arrow-left" /> Back to build page</a>
         </div>
     </x-slot>
 
@@ -77,7 +79,7 @@
                     </dl>
 
                     <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <button type="submit" style="background-color: #6b21a8; color: #fff;" class="inline-flex justify-center rounded-xl px-5 py-3 text-sm font-bold shadow-sm transition hover:brightness-90 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                        <button type="submit" class="store-button store-button-dark">
                             Save changes
                         </button>
                         <a href="{{ route('buildpc.customer') }}" class="inline-flex justify-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-700 shadow-sm transition hover:border-gray-400">Cancel</a>

@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <x-slot name="heading">{{ __('Sign in') }}</x-slot>
+
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -39,9 +41,9 @@
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <button type="submit" class="store-button store-button-dark ms-3">
                 {{ __('Log in') }}
-            </x-primary-button>
+            </button>
         </div>
     </form>
 </x-guest-layout>

@@ -1,4 +1,6 @@
 <x-app-layout>
+    <x-slot name="title">Checkout | Computer Boss Davao</x-slot>
+
     @php
         $customerNameParts = explode(' ', trim((string) auth()->user()?->name), 2);
         $subtotalVat = \App\Support\PhilippineVat::breakdown((float) $subtotal);
@@ -7,7 +9,7 @@
     <x-slot name="header">
         <div>
             <p class="text-xs font-bold uppercase tracking-[0.2em] text-purple-600">Order details</p>
-            <h2 class="mt-1 text-2xl font-black text-gray-900">Checkout</h2>
+            <h1 class="store-page-title">Checkout</h1>
         </div>
     </x-slot>
 
@@ -128,7 +130,7 @@
                                 <input type="number" name="shipping_distance_km" x-model="distanceKm" @input="calculated = false" min="0.1" max="1000" step="0.1" :required="shippingChoice === 'davao_city'"
                                        class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
                             </label>
-                            <button type="button" @click="calculateShipping()" class="w-full rounded-lg border border-purple-700 px-4 py-2.5 text-sm font-semibold text-purple-700 transition hover:bg-purple-50">
+                            <button type="button" @click="calculateShipping()" class="store-button store-button-light w-full">
                                 Calculate shipping
                             </button>
                             <p x-cloak x-show="calculated && !shippingFee()" class="text-xs text-red-600" role="alert">Enter a valid distance to calculate shipping.</p>
@@ -216,7 +218,7 @@
                             <p x-cloak x-show="shippingChoice !== 'outside_davao'" class="text-xs text-gray-500">Payment is recorded as a preference only; online payment is not yet enabled.</p>
                             <p x-cloak x-show="shippingChoice === 'outside_davao'" class="text-xs text-amber-700">Cash is unavailable for outside-Davao delivery. Choose an electronic payment method.</p>
 
-                            <button type="submit" class="w-full rounded-xl bg-purple-700 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                            <button type="submit" class="store-button store-button-dark w-full">
                                 Place order
                             </button>
                             <p class="text-center text-xs leading-relaxed text-gray-500">Your order will be saved as pending until staff confirms it. Stock is deducted after acceptance.</p>

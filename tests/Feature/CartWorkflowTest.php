@@ -46,7 +46,8 @@ class CartWorkflowTest extends TestCase
             ->assertSee('₱2,500');
 
         $this->get(route('home'))
-            ->assertDontSee('CART (2)')
+            ->assertSee('href="'.route('cart.index').'"', false)
+            ->assertSee('aria-label="Shopping cart, 2 items"', false)
             ->assertSee('Sign In')
             ->assertSee('Register');
     }
@@ -181,7 +182,7 @@ class CartWorkflowTest extends TestCase
 
         $this->get(route('store.top-selling'))
             ->assertOk()
-            ->assertSee('object-contain')
+            ->assertSee('Photo unavailable')
             ->assertDontSee('Decrease quantity of Top Seller Quantity Test')
             ->assertDontSee('Increase quantity of Top Seller Quantity Test')
             ->assertSee('Add to cart')
@@ -226,7 +227,7 @@ class CartWorkflowTest extends TestCase
             ->assertSee('₱3,000')
             ->assertSee('₱3,000.00');
         $this->get(route('home'))
-            ->assertDontSee('CART (3)')
+            ->assertSee('aria-label="Shopping cart, 3 items"', false)
             ->assertSee('Sign In')
             ->assertSee('Register');
 
@@ -234,7 +235,7 @@ class CartWorkflowTest extends TestCase
             ->assertRedirect(route('cart.index'));
         $this->assertSame([], session('cart'));
         $this->get(route('home'))
-            ->assertDontSee('CART (0)')
+            ->assertDontSee('aria-label="Shopping cart', false)
             ->assertSee('Sign In')
             ->assertSee('Register');
     }
