@@ -7,8 +7,10 @@
         <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800 leading-tight">Receipt #{{ $sale->id }}</h2>
             <div class="flex gap-2">
-                <a href="{{ route('pos.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to POS</a>
-                <button type="button" onclick="window.print()" class="rounded bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-700">Print receipt</button>
+                @if (Auth::user()?->hasPermission('sales.create'))
+                    <a href="{{ route('pos.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to POS</a>
+                    <button type="button" onclick="window.print()" class="rounded bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-700">Print receipt</button>
+                @endif
             </div>
         </div>
     </x-slot>
@@ -22,7 +24,7 @@
                 <div class="border-b border-gray-200 pb-4">
                     <p class="text-xs font-bold uppercase text-gray-500">Sales receipt #{{ $sale->id }}</p>
                     @if ($sale->store_order_id)
-                        <p class="mt-1 text-xs font-semibold text-purple-700">Customer order #{{ $sale->store_order_id }}</p>
+                        <p class="mt-1 text-xs font-semibold text-green-700">Customer order #{{ $sale->store_order_id }}</p>
                     @endif
                     <p class="mt-2 text-xl font-bold text-gray-900">{{ $sale->customer_name ?: 'Customer not recorded' }}</p>
                     <p class="mt-1 text-sm text-gray-600">{{ $sale->created_at->format('M j, Y g:i A') }}</p>

@@ -3,8 +3,8 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Employee Accounts</h2>
             <div class="flex gap-2">
-                <a href="{{ route('roles.index') }}" class="rounded border border-purple-200 bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-800 hover:bg-purple-100">Manage Roles</a>
-                <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+                <a href="{{ route('roles.index') }}" class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-100">Manage Roles</a>
+                <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
             </div>
         </div>
     </x-slot>
@@ -36,7 +36,7 @@
                     </select>
                     <input name="password" type="password" required minlength="8" placeholder="Temporary password" class="rounded border-gray-300 text-sm">
                     <input name="password_confirmation" type="password" required minlength="8" placeholder="Confirm password" class="rounded border-gray-300 text-sm">
-                    <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">Create account</button>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Create account</button>
                 </form>
             </section>
 
@@ -58,12 +58,12 @@
                             </select>
                             <label class="flex items-center gap-2 text-sm text-gray-700">
                                 <input type="hidden" name="is_active" value="0">
-                                <input type="checkbox" name="is_active" value="1" @checked($employee->is_active) class="rounded border-gray-300 text-purple-700">
+                                <input type="checkbox" name="is_active" value="1" @checked($employee->is_active) class="rounded border-gray-300 text-green-700">
                                 Active
                             </label>
                             <input name="password" type="password" minlength="8" placeholder="New password (optional)" class="rounded border-gray-300 text-sm">
                             <input name="password_confirmation" type="password" minlength="8" placeholder="Confirm new password" class="rounded border-gray-300 text-sm">
-                            <button class="rounded border border-purple-200 bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-800 hover:bg-purple-100 xl:col-span-2">Save account</button>
+                            <button class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-100 xl:col-span-2">Save account</button>
                         </form>
                     @empty
                         <p class="p-5 text-sm text-gray-500">No employee accounts yet.</p>

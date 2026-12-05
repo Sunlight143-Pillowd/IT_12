@@ -7,7 +7,7 @@
         <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800 leading-tight">Quotation #{{ $quotation->id }}</h2>
             <div class="flex gap-2">
-                <a href="{{ route('quotation.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Quotations</a>
+                <a href="{{ route('quotation.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Quotations</a>
                 <button type="button" onclick="window.print()" class="rounded bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-700">Print</button>
             </div>
         </div>

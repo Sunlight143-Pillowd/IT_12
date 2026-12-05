@@ -138,7 +138,7 @@ class CartController extends Controller
             'payment_method' => [
                 $isCheckout ? 'required' : 'sometimes',
                 'in:cash,gcash,bank_transfer,other',
-                Rule::when($request->input('shipping_zone') === 'outside_davao', ['not_in:cash']),
+                Rule::when($request->input('shipping_zone') === 'home_delivery', ['in:cash']),
             ],
             'fulfillment_method' => [$isCheckout ? 'required' : 'sometimes', 'in:pickup,delivery'],
             'delivery_address' => [
@@ -151,9 +151,9 @@ class CartController extends Controller
                 'required_if:fulfillment_method,delivery',
                 'prohibited_unless:fulfillment_method,delivery',
                 'nullable',
-                'in:davao_city,outside_davao',
+                'in:home_delivery',
             ],
-            'shipping_distance_km' => ['required_if:shipping_zone,davao_city', 'nullable', 'numeric', 'gt:0', 'max:1000'],
+            'shipping_distance_km' => ['prohibited', 'nullable', 'numeric'],
         ]);
 
         $cart = session()->get('cart', []);
@@ -193,12 +193,9 @@ class CartController extends Controller
             }
 
             $shippingZone = $validated['shipping_zone'] ?? null;
-            $shippingDistance = $shippingZone === 'davao_city'
-                ? (float) $validated['shipping_distance_km']
-                : null;
+            $shippingDistance = null;
             $shippingFee = match ($shippingZone) {
-                'davao_city' => 79 + (ceil(max(0, $shippingDistance - 4)) * 15),
-                'outside_davao' => null,
+                'home_delivery' => null,
                 default => 0,
             };
             $billingAddress = $isCheckout
@@ -226,7 +223,7 @@ class CartController extends Controller
                 'total_amount' => $total + ($shippingFee ?? 0),
                 'status' => 'pending',
                 'payment_method' => $validated['payment_method']
-                    ?? ($shippingZone === 'outside_davao' ? 'gcash' : 'cash'),
+                    ?? 'cash',
                 'fulfillment_method' => $validated['fulfillment_method'] ?? 'pickup',
                 'delivery_address' => $isCheckout
                     ? $billingAddress
@@ -259,7 +256,7 @@ class CartController extends Controller
 
         $status = 'Order #'.$order->id.' placed successfully. It is pending staff confirmation.';
 
-        if ($order->shipping_zone === 'outside_davao') {
+        if ($order->shipping_zone === 'home_delivery') {
             $status .= ' Staff will confirm the shipping fee before accepting your order.';
         }
 

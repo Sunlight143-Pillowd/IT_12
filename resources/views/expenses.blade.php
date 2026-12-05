@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Business Expenses</h2>
-            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
         </div>
     </x-slot>
 
@@ -28,7 +28,7 @@
                     <input name="expense_date" type="date" required value="{{ today()->toDateString() }}" class="rounded border-gray-300 text-sm">
                     <input name="budget_code" maxlength="100" placeholder="Budget code" class="rounded border-gray-300 text-sm">
                     <textarea name="description" maxlength="2000" rows="2" placeholder="Description" class="rounded border-gray-300 text-sm sm:col-span-2 xl:col-span-3"></textarea>
-                    <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">Save expense</button>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Save expense</button>
                 </form>
             </section>
 

@@ -11,6 +11,7 @@ use App\Models\SaleItem;
 use App\Models\SalePayment;
 use App\Models\StockIn;
 use App\Models\StockInItem;
+use App\Support\SerialNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -154,12 +155,12 @@ class PosController extends Controller
                 $serialNumbers,
             ), static fn (string $serialNumber): bool => $serialNumber !== ''));
 
-            if ($product->requires_serial && count($serialNumbers) !== $qty) {
-                return back()->with('error', 'Enter one serial number for each '.$product->name.' unit.');
-            }
-
             if (! $product->requires_serial && $serialNumbers !== []) {
                 return back()->with('error', $product->name.' does not use serial-number tracking.');
+            }
+
+            if ($product->requires_serial && $serialNumbers !== [] && count($serialNumbers) !== $qty) {
+                return back()->with('error', 'Enter one serial number for each '.$product->name.' unit.');
             }
 
             if (count($serialNumbers) !== count(array_unique($serialNumbers))) {
@@ -220,22 +221,38 @@ class PosController extends Controller
                     'subtotal' => $subtotal,
                 ]);
 
-                $unitQuery = ProductUnit::query()
-                    ->where('product_id', $product->id)
-                    ->where('status', 'in_stock')
-                    ->orderBy('id')
-                    ->lockForUpdate();
-                if ($item['serial_numbers'] !== []) {
-                    $unitQuery->whereIn('serial_number', $item['serial_numbers']);
-                } else {
-                    $unitQuery->limit($qty);
+                $units = collect();
+                if ($product->requires_serial) {
+                    $unitQuery = ProductUnit::query()
+                        ->where('product_id', $product->id)
+                        ->where('status', 'in_stock')
+                        ->inRandomOrder()
+                        ->lockForUpdate();
+                    if ($item['serial_numbers'] !== []) {
+                        $unitQuery->whereIn('serial_number', $item['serial_numbers']);
+                    } else {
+                        $unitQuery->limit($qty);
+                    }
+                    $units = $unitQuery->get();
                 }
-                $units = $unitQuery->get();
 
                 if ($item['serial_numbers'] !== [] && $units->count() !== $qty) {
                     throw ValidationException::withMessages([
                         'cart_json' => ['One or more selected serial numbers are no longer available.'],
                     ]);
+                }
+
+                if ($product->requires_serial) {
+                    while ($units->count() < $qty) {
+                        $unit = ProductUnit::create([
+                            'stock_in_item_id' => null,
+                            'product_id' => $product->id,
+                            'serial_number' => SerialNumber::generate($product),
+                            'warranty_months' => $product->warranty_months,
+                            'status' => 'in_stock',
+                        ]);
+                        $units->push($unit);
+                    }
                 }
 
                 foreach ($units as $unit) {

@@ -1,6 +1,6 @@
 <?php
-require_once dirname(__DIR__, 3) . '/legacy/legacy_auth.php';
-require_once dirname(__DIR__, 3) . '/legacy/legacy_database.php';
+require_once dirname(__DIR__, 3).'/legacy/legacy_auth.php';
+require_once dirname(__DIR__, 3).'/legacy/legacy_database.php';
 requireEmployee();
 
 $activeEmployeeNav = $activeEmployeeNav ?? '';
@@ -9,9 +9,9 @@ $pageTitle = $pageTitle ?? 'Employee Dashboard — Davao Boss Computer';
 $empNavLink = function (string $key, string $href, string $label) use ($activeEmployeeNav) {
     $isActive = $activeEmployeeNav === $key;
     $class = 'px-3 py-2 text-xs font-semibold uppercase tracking-wide rounded transition '
-        . ($isActive ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white');
-    echo '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="' . $class . '">'
-        . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+        .($isActive ? 'bg-green-600 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white');
+    echo '<a href="'.htmlspecialchars($href, ENT_QUOTES, 'UTF-8').'" class="'.$class.'">'
+        .htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'</a>';
 };
 
 $lowStockCount = isset($pdo) && $pdo instanceof PDO ? count(lowStockProducts($pdo)) : 0;
@@ -34,12 +34,12 @@ $lowStockCount = isset($pdo) && $pdo instanceof PDO ? count(lowStockProducts($pd
 <div class="bg-[#1c1c1c] text-white">
     <div class="max-w-6xl mx-auto px-4 flex items-center justify-between h-14">
         <a href="dashboard.php" class="flex items-center gap-2">
-            <span class="text-lg font-black tracking-tight text-purple-500">DAVAO BOSS COMPUTER</span>
+            <span class="text-lg font-black tracking-tight text-green-500">DAVAO BOSS COMPUTER</span>
             <span class="text-xs font-semibold uppercase tracking-wide text-gray-400 border-l border-gray-600 pl-2">Employee</span>
         </a>
         <div class="flex items-center gap-5 text-xs font-semibold uppercase tracking-wide">
             <div class="relative">
-                <button type="button" id="employee-account-toggle" aria-haspopup="true" aria-expanded="false" class="inline-flex items-center gap-2 text-gray-400 hover:text-purple-400 focus:outline-none">
+                <button type="button" id="employee-account-toggle" aria-haspopup="true" aria-expanded="false" class="inline-flex items-center gap-2 text-gray-400 hover:text-green-400 focus:outline-none">
                     <span><?= htmlspecialchars(currentUser()['name'] ?? 'User', ENT_QUOTES, 'UTF-8') ?></span>
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
@@ -57,11 +57,11 @@ $lowStockCount = isset($pdo) && $pdo instanceof PDO ? count(lowStockProducts($pd
         <?php $empNavLink('pos', 'pos.php', 'Point of Sale'); ?>
         <?php $empNavLink('inventory', 'inventory.php', 'Inventory'); ?>
         <?php $empNavLink('quotation', 'quotation.php', 'Quotations'); ?>
-        <?php if ($lowStockCount > 0): ?>
+        <?php if ($lowStockCount > 0) { ?>
             <span class="ml-auto bg-red-600 text-white text-[10px] font-bold rounded-full px-2 py-1">
                 <?= $lowStockCount ?> low stock
             </span>
-        <?php endif; ?>
+        <?php } ?>
     </div>
 </div>
 

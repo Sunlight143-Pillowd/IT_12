@@ -16770,3 +16770,47 @@ Did you mean one of these?
 #69 C:/Users/ADMIN/Desktop/IT14/Computer_Boss/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('...')
 #70 {main}
 "} 
+[2026-12-05 02:33:48] local.ERROR: PHP Parse error: Syntax error, unexpected '=' on line 1 {"exception":"[object] (Psy\\Exception\\ParseErrorException(code: 0): PHP Parse error: Syntax error, unexpected '=' on line 1 at C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/Exception/ParseErrorException.php:44)
+[stacktrace]
+#0 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/CodeCleaner.php(657): Psy/Exception/ParseErrorException::fromParseError()
+#1 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/CodeCleaner.php(273): Psy/CodeCleaner->parse()
+#2 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/Shell.php(1399): Psy/CodeCleaner->clean()
+#3 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/Shell.php(1506): Psy/Shell->appendCode()
+#4 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/Shell.php(2215): Psy/Shell->setCode()
+#5 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/tinker/src/Console/TinkerCommand.php(77): Psy/Shell->execute()
+#6 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Laravel/Tinker/Console/TinkerCommand->handle()
+#7 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#8 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(96): Illuminate/Container/Util::unwrapIfClosure()
+#9 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod()
+#10 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/Container.php(799): Illuminate/Container/BoundMethod::call()
+#11 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Console/Command.php(211): Illuminate/Container/Container->call()
+#12 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Command/Command.php(341): Illuminate/Console/Command->execute()
+#13 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Console/Command.php(180): Symfony/Component/Console/Command/Command->run()
+#14 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Application.php(1117): Illuminate/Console/Command->run()
+#15 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Application.php(356): Symfony/Component/Console/Application->doRunCommand()
+#16 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Application.php(195): Symfony/Component/Console/Application->doRun()
+#17 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony/Component/Console/Application->run()
+#18 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate/Foundation/Console/Kernel->handle()
+#19 C:/Users/ADMIN/Desktop/IT14/IT_12/artisan(16): Illuminate/Foundation/Application->handleCommand()
+#20 {main}
+"} 
+[2026-12-05 02:34:27] local.ERROR: Unexpected end of input {"exception":"[object] (InvalidArgumentException(code: 0): Unexpected end of input at C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/Shell.php:1516)
+[stacktrace]
+#0 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/psy/psysh/src/Shell.php(2215): Psy/Shell->setCode()
+#1 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/tinker/src/Console/TinkerCommand.php(77): Psy/Shell->execute()
+#2 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Laravel/Tinker/Console/TinkerCommand->handle()
+#3 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#4 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(96): Illuminate/Container/Util::unwrapIfClosure()
+#5 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod()
+#6 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Container/Container.php(799): Illuminate/Container/BoundMethod::call()
+#7 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Console/Command.php(211): Illuminate/Container/Container->call()
+#8 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Command/Command.php(341): Illuminate/Console/Command->execute()
+#9 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Console/Command.php(180): Symfony/Component/Console/Command/Command->run()
+#10 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Application.php(1117): Illuminate/Console/Command->run()
+#11 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Application.php(356): Symfony/Component/Console/Application->doRunCommand()
+#12 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/symfony/console/Application.php(195): Symfony/Component/Console/Application->doRun()
+#13 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony/Component/Console/Application->run()
+#14 C:/Users/ADMIN/Desktop/IT14/IT_12/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate/Foundation/Console/Kernel->handle()
+#15 C:/Users/ADMIN/Desktop/IT14/IT_12/artisan(16): Illuminate/Foundation/Application->handleCommand()
+#16 {main}
+"} 

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Warranty & Service Transactions</h2>
-            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
         </div>
     </x-slot>
 
@@ -24,7 +24,7 @@
                 <p class="mb-4 text-sm text-gray-600">Search by serial number, lot code, SKU, or product name to view the receipt and warranty dates.</p>
                 <form method="GET" action="{{ route('warranty.index') }}" class="flex flex-col gap-2 sm:flex-row">
                     <input name="q" value="{{ $search }}" autofocus placeholder="Serial, lot code, SKU, or product" class="min-w-0 flex-1 rounded border-gray-300 text-sm">
-                    <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">Look up product</button>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Look up product</button>
                     <a href="{{ route('warranty.index') }}" class="rounded border border-gray-300 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50">Clear</a>
                 </form>
             </section>
@@ -69,7 +69,7 @@
                                         <option value="replacement">Replacement</option>
                                     </select>
                                     <textarea name="description" required maxlength="3000" rows="2" placeholder="Issue or request" class="rounded border-gray-300 text-sm"></textarea>
-                                    <button class="rounded bg-purple-700 px-3 py-2 text-xs font-bold text-white hover:bg-purple-800">Open service transaction</button>
+                                    <button class="rounded bg-green-700 px-3 py-2 text-xs font-bold text-white hover:bg-green-800">Open service transaction</button>
                                 </form>
                             @endif
                         </article>
@@ -86,7 +86,7 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <h4 class="font-bold text-gray-900">{{ $case->case_number }}</h4>
-                                <span class="rounded-full bg-purple-50 px-2 py-1 text-xs font-semibold text-purple-800">{{ ucfirst(str_replace('_', ' ', $case->status)) }}</span>
+                                <span class="rounded-full bg-green-50 px-2 py-1 text-xs font-semibold text-green-800">{{ ucfirst(str_replace('_', ' ', $case->status)) }}</span>
                                 <span class="text-xs text-gray-500">{{ ucfirst($case->case_type) }}</span>
                             </div>
                             <p class="mt-2 text-sm text-gray-700">{{ $case->description }}</p>
@@ -108,7 +108,7 @@
                                 @endforeach
                             </select>
                             <textarea name="resolution" rows="2" maxlength="3000" placeholder="Resolution / update" class="rounded border-gray-300 text-sm">{{ $case->resolution }}</textarea>
-                            <button class="rounded border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-800 hover:bg-purple-100">Update status</button>
+                            <button class="rounded border border-green-200 bg-green-50 px-3 py-2 text-xs font-bold text-green-800 hover:bg-green-100">Update status</button>
                         </form>
                     </article>
                 @empty

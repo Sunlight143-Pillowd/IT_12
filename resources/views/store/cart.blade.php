@@ -46,7 +46,7 @@
                                     @if ($item['product']->image_path)
                                         <img src="{{ asset('storage/'.$item['product']->image_path) }}" alt="{{ $item['product']->name }}" class="h-24 w-24 shrink-0 rounded-xl bg-gray-100 object-cover">
                                     @else
-                                        <div class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-3xl font-light text-purple-500" aria-label="No product photo available">＋</div>
+                                        <div class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-3xl font-light text-green-500" aria-label="No product photo available">＋</div>
                                     @endif
                                     <div class="min-w-0 flex-1">
                                         <h4 class="font-bold text-gray-900">{{ $item['product']->name }}</h4>

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-semibold leading-tight text-gray-800">Edit supplier delivery</h2>
-            <a href="{{ route('stock-in.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600 hover:text-purple-700">Back to Stock In</a>
+            <a href="{{ route('stock-in.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">Back to Stock In</a>
         </div>
     </x-slot>
 
@@ -53,7 +53,7 @@
                         ] as $field => [$label, $path, $accept])
                             <label class="text-sm font-semibold text-gray-700">{{ $label }}
                                 @if ($path)
-                                    <a href="{{ asset('storage/'.$path) }}" target="_blank" rel="noopener" class="mt-1 block text-xs font-medium text-purple-700 hover:underline">View current file</a>
+                                    <a href="{{ asset('storage/'.$path) }}" target="_blank" rel="noopener" class="mt-1 block text-xs font-medium text-green-700 hover:underline">View current file</a>
                                 @endif
                                 <input type="file" name="{{ $field }}" accept="{{ $accept }}" class="mt-1 block w-full text-sm font-normal">
                             </label>
@@ -84,7 +84,7 @@
                         <textarea name="notes" rows="2" class="mt-1 w-full rounded border border-gray-300 px-3 py-2 font-normal">{{ old('notes', $stockIn->notes) }}</textarea>
                     </label>
                     <div class="flex justify-end">
-                        <button type="submit" class="rounded bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700">Save changes</button>
+                        <button type="submit" class="rounded bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700">Save changes</button>
                     </div>
                 </form>
             </section>

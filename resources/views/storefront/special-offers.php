@@ -1,5 +1,5 @@
 <?php
-include dirname(__DIR__, 3) . '/legacy/legacy_database.php';
+include dirname(__DIR__, 3).'/legacy/legacy_database.php';
 
 $pageTitle = 'Special Offers — Davao Boss Computer';
 $activePage = 'special-offers';
@@ -7,7 +7,7 @@ $type = $_GET['type'] ?? 'all';
 $sort = $_GET['sort'] ?? 'featured';
 
 $allowedTypes = ['all', 'desktop', 'laptop', 'accessory'];
-if (!in_array($type, $allowedTypes, true)) {
+if (! in_array($type, $allowedTypes, true)) {
     $type = 'all';
 }
 
@@ -39,7 +39,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
     }
 }
 
-include __DIR__ . '/header.php';
+include __DIR__.'/header.php';
 ?>
 
 <section class="bg-white">
@@ -63,32 +63,32 @@ include __DIR__ . '/header.php';
                     <option value="price-asc" <?= $sort === 'price-asc' ? 'selected' : '' ?>>Price: Low to High</option>
                     <option value="price-desc" <?= $sort === 'price-desc' ? 'selected' : '' ?>>Price: High to Low</option>
                 </select>
-                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-4 py-2 rounded">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-4 py-2 rounded">
                     APPLY
                 </button>
             </form>
         </div>
 
-        <?php if (empty($products)): ?>
+        <?php if (empty($products)) { ?>
             <p class="text-sm text-gray-500 py-12 text-center">No offers are available for this category yet.</p>
-        <?php else: ?>
+        <?php } else { ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <?php foreach ($products as $product): ?>
+                <?php foreach ($products as $product) { ?>
                     <a href="product.php?type=<?= urlencode($product['type']) ?>&amp;slug=<?= urlencode($product['slug']) ?>"
-                       class="group border border-gray-200 hover:border-purple-400 rounded p-4 flex flex-col">
+                       class="group border border-gray-200 hover:border-green-400 rounded p-4 flex flex-col">
                         <div class="placeholder-img w-full h-40 rounded flex items-center justify-center text-gray-400 text-[11px] mb-4">
-                            <?php if (!empty($product['image_path'])): ?>
+                            <?php if (! empty($product['image_path'])) { ?>
                                 <img src="<?= htmlspecialchars($product['image_path'], ENT_QUOTES, 'UTF-8') ?>"
                                      alt="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>"
                                      class="w-full h-full object-cover rounded">
-                            <?php else: ?>
+                            <?php } else { ?>
                                 [ Image Placeholder ]
-                            <?php endif; ?>
+                            <?php } ?>
                         </div>
-                        <p class="text-[10px] uppercase tracking-wide text-purple-600 font-semibold mb-1">
+                        <p class="text-[10px] uppercase tracking-wide text-green-600 font-semibold mb-1">
                             <?= htmlspecialchars(ucfirst($product['type']), ENT_QUOTES, 'UTF-8') ?> offer
                         </p>
-                        <h2 class="text-sm font-bold group-hover:text-purple-600 mb-1">
+                        <h2 class="text-sm font-bold group-hover:text-green-600 mb-1">
                             <?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
                         </h2>
                         <p class="text-xs text-gray-500 mb-3">
@@ -96,10 +96,10 @@ include __DIR__ . '/header.php';
                         </p>
                         <p class="mt-auto text-sm font-extrabold">₱<?= number_format((int) $product['price']) ?></p>
                     </a>
-                <?php endforeach; ?>
+                <?php } ?>
             </div>
-        <?php endif; ?>
+        <?php } ?>
     </div>
 </section>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__.'/footer.php'; ?>

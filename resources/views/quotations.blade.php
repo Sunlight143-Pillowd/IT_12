@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Quotations') }}</h2>
-            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
         </div>
     </x-slot>
 
@@ -39,7 +39,7 @@
                     <div id="quote-product-grid" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($products as $product)
                             <button type="button"
-                                    class="quote-product-btn rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-purple-600 hover:bg-purple-50"
+                                    class="quote-product-btn rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-green-600 hover:bg-green-50"
                                     data-search="{{ strtolower($product->name . ' ' . $product->category) }}"
                                     data-category="{{ strtolower($product->category) }}"
                                     data-id="{{ $product->id }}"
@@ -47,7 +47,7 @@
                                     data-price="{{ $product->price }}">
                                 <p class="text-sm font-bold text-gray-900">{{ $product->name }}</p>
                                 <p class="text-xs text-gray-500">{{ $product->category }}</p>
-                                <p class="mt-2 text-sm font-bold text-purple-600">₱{{ number_format($product->price, 2) }}</p>
+                                <p class="mt-2 text-sm font-bold text-green-600">₱{{ number_format($product->price, 2) }}</p>
                             </button>
                         @endforeach
                     </div>
@@ -76,7 +76,7 @@
                             <p class="text-xs text-gray-500">Catalog prices include Philippine VAT. Final quotation total includes VAT.</p>
                         </div>
 
-                        <button type="submit" id="quote-submit" disabled class="mt-4 w-full rounded bg-purple-600 px-4 py-3 text-sm font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-40">
+                        <button type="submit" id="quote-submit" disabled class="mt-4 w-full rounded bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40">
                             Save &amp; Print Quotation
                         </button>
                     </form>
@@ -104,9 +104,9 @@
                                 <tr class="border-t border-gray-200">
                                     <td class="px-4 py-3 font-semibold text-gray-900">{{ $quotation->customer_name ?: 'Customer not recorded' }}</td>
                                     <td class="px-4 py-3">{{ $quotation->customer_contact ?? 'N/A' }}</td>
-                                    <td class="px-4 py-3 font-bold text-purple-600">₱{{ number_format($quotationVat['total'], 2) }}<span class="block text-xs font-normal text-gray-500">VAT included · ₱{{ number_format($quotationVat['vat'], 2) }}</span></td>
+                                    <td class="px-4 py-3 font-bold text-green-600">₱{{ number_format($quotationVat['total'], 2) }}<span class="block text-xs font-normal text-gray-500">VAT included · ₱{{ number_format($quotationVat['vat'], 2) }}</span></td>
                                     <td class="px-4 py-3">{{ $quotation->items->count() }}</td>
-                                    <td class="px-4 py-3"><a href="{{ route('quotation.show', $quotation) }}" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-purple-600 hover:text-purple-700">View</a></td>
+                                    <td class="px-4 py-3"><a href="{{ route('quotation.show', $quotation) }}" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">View</a></td>
                                 </tr>
                             @empty
                                 <tr>

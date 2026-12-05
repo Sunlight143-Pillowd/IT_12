@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\PcBuild;
 use App\Models\Product;
+use App\Models\ProductUnit;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\StockIn;
 use App\Models\StoreOrder;
+use App\Support\SerialNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -145,7 +147,7 @@ class DashboardController extends Controller
 
             abort_if($order->status !== 'pending', 409, 'This order is no longer pending.');
             abort_if(
-                $order->shipping_zone === 'outside_davao' && $order->shipping_fee === null,
+                $order->shipping_zone === 'home_delivery' && $order->shipping_fee === null,
                 409,
                 'Confirm the shipping fee before accepting this order.'
             );
@@ -188,13 +190,43 @@ class DashboardController extends Controller
             ]);
 
             foreach ($order->items as $item) {
-                $sale->items()->create([
+                $saleItem = $sale->items()->create([
                     'product_id' => $item->product_id,
                     'product_name' => $item->product_name,
                     'unit_price' => $item->unit_price,
                     'quantity' => $item->quantity,
                     'subtotal' => $item->subtotal,
                 ]);
+
+                $product = Product::query()->findOrFail($item->product_id);
+                if ($product->requires_serial) {
+                    $units = ProductUnit::query()
+                        ->where('product_id', $item->product_id)
+                        ->where('status', 'in_stock')
+                        ->inRandomOrder()
+                        ->lockForUpdate()
+                        ->limit($item->quantity)
+                        ->get();
+
+                    while ($units->count() < $item->quantity) {
+                        $unit = ProductUnit::create([
+                            'stock_in_item_id' => null,
+                            'product_id' => $product->id,
+                            'serial_number' => SerialNumber::generate($product),
+                            'warranty_months' => $product->warranty_months,
+                            'status' => 'in_stock',
+                        ]);
+                        $units->push($unit);
+                    }
+
+                    foreach ($units as $unit) {
+                        $unit->update([
+                            'sale_item_id' => $saleItem->id,
+                            'status' => 'sold',
+                            'sold_at' => now(),
+                        ]);
+                    }
+                }
             }
 
             $order->update(['status' => 'accepted']);
@@ -217,7 +249,7 @@ class DashboardController extends Controller
             $order = StoreOrder::query()->whereKey($storeOrder->id)->lockForUpdate()->firstOrFail();
 
             abort_unless(in_array($order->status, ['pending', 'accepted'], true), 409, 'Shipping can only be updated on pending or accepted orders.');
-            abort_unless($order->shipping_zone === 'outside_davao', 409, 'Only outside-Davao orders need a confirmed shipping fee.');
+            abort_unless($order->shipping_zone === 'home_delivery', 409, 'Only home-delivery orders need a confirmed shipping fee.');
 
             $subtotal = $order->items()->sum('subtotal');
             $shippingFee = round((float) $validated['shipping_fee'], 2);

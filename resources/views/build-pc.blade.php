@@ -2,10 +2,10 @@
     <x-slot name="header">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-purple-700">Custom configuration</p>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-green-700">Custom configuration</p>
                 <h1 class="mt-1 text-2xl font-black text-gray-900">Build your PC</h1>
             </div>
-            <a href="{{ route('dashboard') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-600 hover:text-purple-600">
+            <a href="{{ route('dashboard') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-green-600 hover:text-green-600">
                 Back to dashboard
             </a>
         </div>
@@ -37,11 +37,11 @@
                     <div class="mb-5 grid gap-4 md:grid-cols-2">
                         <div>
                             <label for="customer_name" class="mb-2 block text-sm font-bold text-gray-800">Customer name</label>
-                            <input id="customer_name" name="customer_name" type="text" required value="{{ old('customer_name', auth()->user()?->name ?? '') }}" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500" placeholder="John Doe">
+                            <input id="customer_name" name="customer_name" type="text" required value="{{ old('customer_name', auth()->user()?->name ?? '') }}" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500" placeholder="John Doe">
                         </div>
                         <div>
                             <label for="customer_email" class="mb-2 block text-sm font-bold text-gray-800">Customer email</label>
-                            <input id="customer_email" name="customer_email" type="email" value="{{ old('customer_email', auth()->user()?->email ?? '') }}" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500" placeholder="customer@example.com">
+                            <input id="customer_email" name="customer_email" type="email" value="{{ old('customer_email', auth()->user()?->email ?? '') }}" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500" placeholder="customer@example.com">
                         </div>
                     </div>
                     <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -54,7 +54,7 @@
                         @foreach ($componentGroups as $type => $label)
                             <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
                                 <label for="component-{{ $type }}" class="mb-2 block text-sm font-bold text-gray-800">{{ $label }}</label>
-                                <select id="component-{{ $type }}" name="items[{{ $type }}][product_id]" data-key="{{ $type }}" class="component-select w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                <select id="component-{{ $type }}" name="items[{{ $type }}][product_id]" data-key="{{ $type }}" class="component-select w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                     <option value="">Select {{ $label }}</option>
                                     @foreach ($groupedProducts[$type] ?? [] as $product)
                                         <option value="{{ $product->id }}" data-name="{{ $product->name }}" data-price="{{ $product->price }}" data-available="{{ $product->availableStock() }}">
@@ -85,19 +85,19 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="mt-4 flex items-center justify-between rounded-xl bg-purple-50 px-4 py-4">
+                    <div class="mt-4 flex items-center justify-between rounded-xl bg-green-50 px-4 py-4">
                         <div>
-                            <span class="block text-sm font-bold uppercase tracking-wide text-purple-800">Estimated receipt</span>
-                            <span class="mt-1 block text-xs text-purple-700">Catalog prices include 12% Philippine VAT.</span>
+                            <span class="block text-sm font-bold uppercase tracking-wide text-green-800">Estimated receipt</span>
+                            <span class="mt-1 block text-xs text-green-700">Catalog prices include 12% Philippine VAT.</span>
                         </div>
-                        <span id="build-total" class="text-2xl font-black text-purple-800">₱0.00</span>
+                        <span id="build-total" class="text-2xl font-black text-green-800">₱0.00</span>
                     </div>
                     <dl class="mt-3 space-y-2 px-1 text-sm">
                         <div class="flex justify-between gap-4 text-gray-600"><dt>Amount before VAT</dt><dd id="build-net">₱0.00</dd></div>
                         <div class="flex justify-between gap-4 text-gray-600"><dt>VAT (12%, included)</dt><dd id="build-vat">₱0.00</dd></div>
                     </dl>
                     <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <button type="submit" class="inline-flex justify-center rounded-xl bg-purple-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-purple-800">Save Build</button>
+                        <button type="submit" class="inline-flex justify-center rounded-xl bg-green-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-green-800">Save Build</button>
                         <button type="reset" class="inline-flex justify-center rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-700 shadow-sm transition hover:border-gray-400">Reset</button>
                     </div>
                 </section>
@@ -110,8 +110,8 @@
                             <p class="mt-1 text-xs text-gray-500">Review builds, update status, and add progress photos.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold text-purple-800">{{ count($customerBuildManagement) }}</span>
-                            <a href="{{ route('buildpc.customer') }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-purple-500 hover:text-purple-700">Customer page</a>
+                            <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">{{ count($customerBuildManagement) }}</span>
+                            <a href="{{ route('buildpc.customer') }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-green-500 hover:text-green-700">Customer page</a>
                         </div>
                     </div>
                     <div class="space-y-3 p-4">
@@ -122,7 +122,7 @@
                                         <div class="rounded-xl border border-gray-200 bg-white p-3 sm:col-span-2">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
                                                 <h3 class="text-sm font-extrabold text-gray-900">{{ $build->build_number }}</h3>
-                                                <span class="rounded-full bg-purple-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-purple-800">{{ ucfirst($build->status) }}</span>
+                                                <span class="rounded-full bg-green-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-green-800">{{ ucfirst($build->status) }}</span>
                                             </div>
                                             <p class="mt-1 text-xs text-gray-500">Build request</p>
                                         </div>
@@ -138,7 +138,7 @@
                                         <div class="rounded-xl border border-gray-200 bg-white p-3">
                                             <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Build date</p>
                                             <p class="mt-1 text-sm font-semibold text-gray-800">{{ $build->created_at->format('M j, Y') }}</p>
-                                            <p class="mt-2 text-xs font-bold text-purple-800">
+                                            <p class="mt-2 text-xs font-bold text-green-800">
                                                 @if ($build->estimated_cost !== null)
                                                     @php
                                                         $buildVat = \App\Support\PhilippineVat::breakdown((float) $build->estimated_cost);
@@ -152,12 +152,21 @@
                                         </div>
 
                                         @if ($build->notes)
-                                            <p class="whitespace-pre-line rounded-xl border border-purple-100 bg-purple-50 p-3 text-xs text-gray-700 sm:col-span-2">{{ $build->notes }}</p>
+                                            <p class="whitespace-pre-line rounded-xl border border-green-100 bg-green-50 p-3 text-xs text-gray-700 sm:col-span-2">{{ $build->notes }}</p>
                                         @endif
 
                                         <ul class="grid gap-1 rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-700 sm:col-span-2 sm:grid-cols-2">
                                             @foreach ($build->items as $item)
-                                                <li class="rounded-lg bg-gray-50 px-2.5 py-2">{{ $item->product->category }}: {{ $item->product->name }} × {{ $item->quantity }}</li>
+                                                <li class="rounded-lg bg-gray-50 px-2.5 py-2">
+                                                    {{ $item->product->category }}: {{ $item->product->name }} × {{ $item->quantity }}
+                                                    @if ($build->sale)
+                                                        @foreach ($build->sale->items->where('product_id', $item->product_id) as $saleItem)
+                                                            @foreach ($saleItem->units as $unit)
+                                                                <span class="mt-1 block font-mono text-[10px] text-gray-500">Serial: {{ $unit->serial_number ?: 'Not recorded' }}</span>
+                                                            @endforeach
+                                                        @endforeach
+                                                    @endif
+                                                </li>
                                             @endforeach
                                         </ul>
                                     </div>
@@ -177,18 +186,18 @@
                                         <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                                             <label class="block text-sm font-semibold text-gray-700">
                                                 Build status
-                                                <select name="status" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-sm focus:border-purple-500 focus:ring-purple-500">
+                                                <select name="status" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-sm focus:border-green-500 focus:ring-green-500">
                                                     <option value="{{ $build->status }}">{{ ucfirst($build->status) }} (current)</option>
                                                     @foreach ($buildStatusOptions[$build->status] ?? [] as $nextStatus)
                                                         <option value="{{ $nextStatus }}">{{ ucfirst($nextStatus) }}</option>
                                                     @endforeach
                                                 </select>
                                             </label>
-                                            <button type="submit" class="rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-purple-800">Save details</button>
+                                            <button type="submit" class="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-green-800">Save details</button>
                                         </div>
                                         <label class="block text-sm font-semibold text-gray-700">
                                             Component specifications and notes
-                                            <textarea name="notes" rows="3" maxlength="2000" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-sm font-normal shadow-sm focus:border-purple-500 focus:ring-purple-500">{{ $build->notes }}</textarea>
+                                            <textarea name="notes" rows="3" maxlength="2000" class="mt-1 block w-full rounded-lg border-gray-300 bg-white text-sm font-normal shadow-sm focus:border-green-500 focus:ring-green-500">{{ $build->notes }}</textarea>
                                         </label>
                                         <div class="grid grid-cols-3 gap-3">
                                             @foreach ([
@@ -208,7 +217,7 @@
                                                         <span>No photo</span>
                                                     @endif
                                                     </div>
-                                                    <label class="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white px-2 py-2 text-center text-xs font-bold text-gray-700 transition hover:border-purple-500 hover:text-purple-700">
+                                                    <label class="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-300 bg-white px-2 py-2 text-center text-xs font-bold text-gray-700 transition hover:border-green-500 hover:text-green-700">
                                                         <span aria-hidden="true" class="text-base leading-none">+</span> Add Photo
                                                         <input type="file" name="{{ $field }}" accept=".jpg,.jpeg,.png" class="build-photo-input sr-only" data-preview="{{ $previewId }}">
                                                     </label>
@@ -242,9 +251,9 @@
                             <span class="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-800">{{ ucfirst($build->status) }}</span>
                         </div>
                         <div class="mt-4 flex flex-wrap gap-2">
-                            <a href="{{ route('buildpc.show', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-purple-600 hover:text-purple-700">View</a>
-                            <a href="{{ route('buildpc.print', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-purple-600 hover:text-purple-700">Print</a>
-                            <a href="{{ route('buildpc.edit', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-purple-600 hover:text-purple-700">Edit</a>
+                            <a href="{{ route('buildpc.show', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-green-600 hover:text-green-700">View</a>
+                            <a href="{{ route('buildpc.print', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-green-600 hover:text-green-700">Print</a>
+                            <a href="{{ route('buildpc.edit', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-green-600 hover:text-green-700">Edit</a>
                             <form action="{{ route('buildpc.destroy', $build) }}" method="POST" onsubmit="return confirm('Delete this build?');" class="inline-block">
                                 @csrf
                                 @method('DELETE')
@@ -314,7 +323,7 @@
                 row.className = 'border-t border-gray-100';
                 [option.dataset.name, available >= 1 ? `${available} available` : 'Out of stock', moneyFormatter.format(price)].forEach((value, index) => {
                     const cell = document.createElement('td');
-                    cell.className = `px-4 py-3 ${index === 2 ? 'text-right font-bold text-purple-800' : 'text-gray-700'}`;
+                    cell.className = `px-4 py-3 ${index === 2 ? 'text-right font-bold text-green-800' : 'text-gray-700'}`;
                     cell.textContent = value;
                     row.appendChild(cell);
                 });

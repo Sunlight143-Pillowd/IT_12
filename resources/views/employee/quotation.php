@@ -1,13 +1,13 @@
 <?php
 $activeEmployeeNav = 'quotation';
 $pageTitle = 'Quotations — Davao Boss Computer';
-include __DIR__ . '/header.php';
+include __DIR__.'/header.php';
 
 $products = $pdo->query(
-    "SELECT id, name, category, type, price, stock_quantity
+    'SELECT id, name, category, type, price, stock_quantity
      FROM products
      WHERE is_active = 1
-     ORDER BY name"
+     ORDER BY name'
 )->fetchAll();
 ?>
 
@@ -19,20 +19,20 @@ $products = $pdo->query(
                class="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-4">
 
         <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
-            <?php foreach ($products as $product): ?>
-                <button type="button" class="pos-product-btn text-left border border-gray-200 rounded p-3 hover:border-purple-600 bg-white"
-                        data-search="<?= htmlspecialchars(strtolower($product['name'] . ' ' . $product['category']), ENT_QUOTES, 'UTF-8') ?>"
+            <?php foreach ($products as $product) { ?>
+                <button type="button" class="pos-product-btn text-left border border-gray-200 rounded p-3 hover:border-green-600 bg-white"
+                        data-search="<?= htmlspecialchars(strtolower($product['name'].' '.$product['category']), ENT_QUOTES, 'UTF-8') ?>"
                         data-id="<?= (int) $product['id'] ?>"
                         data-name="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>"
                         data-price="<?= (float) $product['price'] ?>">
                     <p class="text-sm font-semibold"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></p>
                     <p class="text-xs text-gray-500"><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <p class="text-sm font-bold text-purple-600 mt-1">₱<?= number_format($product['price']) ?></p>
-                    <?php if ($product['stock_quantity'] <= 0): ?>
+                    <p class="text-sm font-bold text-green-600 mt-1">₱<?= number_format($product['price']) ?></p>
+                    <?php if ($product['stock_quantity'] <= 0) { ?>
                         <p class="text-[11px] text-red-500">Out of stock</p>
-                    <?php endif; ?>
+                    <?php } ?>
                 </button>
-            <?php endforeach; ?>
+            <?php } ?>
         </div>
     </div>
 
@@ -58,7 +58,7 @@ $products = $pdo->query(
             </div>
 
             <button type="submit" id="checkout-btn" disabled
-                    class="w-full mt-4 bg-purple-600 hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm tracking-wide px-6 py-3 rounded">
+                    class="w-full mt-4 bg-green-600 hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm tracking-wide px-6 py-3 rounded">
                 Save &amp; Print Quotation
             </button>
         </form>
@@ -167,4 +167,4 @@ $products = $pdo->query(
 })();
 </script>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__.'/footer.php'; ?>

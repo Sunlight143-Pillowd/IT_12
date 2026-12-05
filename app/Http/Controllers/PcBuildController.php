@@ -26,7 +26,7 @@ class PcBuildController extends Controller
             ->get();
         $customerBuildManagement = PcBuild::query()
             ->whereNotNull('user_id')
-            ->with(['items.product', 'user'])
+            ->with(['items.product', 'user', 'sale.items.units'])
             ->latest()
             ->get();
 
@@ -62,7 +62,7 @@ class PcBuildController extends Controller
         $builds = auth()->check()
             ? PcBuild::query()
                 ->where('user_id', auth()->id())
-                ->with('items.product')
+                ->with('items.product', 'sale.items.units')
                 ->latest()
                 ->get()
             : collect();
@@ -171,7 +171,7 @@ class PcBuildController extends Controller
         ]);
 
         if (! empty($validated['status']) && $validated['status'] !== $pcBuild->status) {
-            $this->pcBuildService->updateCustomerBuildStatus($pcBuild, $validated['status']);
+            $this->pcBuildService->updateCustomerBuildStatus($pcBuild, $validated['status'], $request->user());
         }
 
         if (array_key_exists('notes', $validated)) {
@@ -205,7 +205,7 @@ class PcBuildController extends Controller
     public function show(PcBuild $pcBuild): View
     {
         abort_unless(auth()->user()?->hasPermission('builds.manage') || $pcBuild->user_id === auth()->id(), 403);
-        $pcBuild->load(['items.product', 'reservations.product']);
+        $pcBuild->load(['items.product', 'reservations.product', 'sale.items.units']);
 
         return view('build-pc-show', compact('pcBuild'));
     }
@@ -213,7 +213,7 @@ class PcBuildController extends Controller
     public function print(PcBuild $pcBuild): View
     {
         abort_unless(auth()->user()?->hasPermission('builds.manage') || $pcBuild->user_id === auth()->id(), 403);
-        $pcBuild->load(['items.product', 'reservations.product']);
+        $pcBuild->load(['items.product', 'reservations.product', 'sale.items.units']);
 
         return view('build-pc-print', compact('pcBuild'));
     }

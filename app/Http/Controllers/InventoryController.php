@@ -123,7 +123,7 @@ class InventoryController extends Controller
             'stock_location' => $data['stock_location'],
             'low_stock_threshold' => (int) ($data['low_stock_threshold'] ?? 5),
             'description' => $data['description'] ?? null,
-            'requires_serial' => $request->boolean('requires_serial'),
+            'requires_serial' => true,
             'warranty_months' => $data['warranty_months'] ?? null,
             ...$imagePaths,
             'is_active' => true,
@@ -174,7 +174,7 @@ class InventoryController extends Controller
             'stock_location' => $data['stock_location'],
             'low_stock_threshold' => $data['low_stock_threshold'],
             'description' => $data['description'] ?? null,
-            'requires_serial' => $request->boolean('requires_serial'),
+            'requires_serial' => true,
             'warranty_months' => $data['warranty_months'] ?? null,
         ]);
 

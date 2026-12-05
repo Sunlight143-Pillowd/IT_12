@@ -1,7 +1,7 @@
 <?php
 $activeEmployeeNav = 'dashboard';
 $pageTitle = 'Dashboard — Davao Boss Computer';
-include __DIR__ . '/header.php';
+include __DIR__.'/header.php';
 
 $totalProducts = 0;
 $lowStock = [];
@@ -18,8 +18,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
     try {
         $todaySalesRow = $pdo->query(
-            "SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount), 0) AS total
-             FROM sales WHERE DATE(created_at) = CURDATE()"
+            'SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount), 0) AS total
+             FROM sales WHERE DATE(created_at) = CURDATE()'
         )->fetch();
         $todaySalesCount = (int) $todaySalesRow['cnt'];
         $todaySalesTotal = (float) $todaySalesRow['total'];
@@ -39,13 +39,13 @@ if (isset($pdo) && $pdo instanceof PDO) {
         $totalSoldUnits = (int) $pdo->query('SELECT COALESCE(SUM(quantity), 0) FROM sale_items')->fetchColumn();
 
         $topSellingItems = $pdo->query(
-            "SELECT product_name AS name, SUM(quantity) AS units_sold, SUM(subtotal) AS revenue
+            'SELECT product_name AS name, SUM(quantity) AS units_sold, SUM(subtotal) AS revenue
              FROM sale_items
              GROUP BY product_id, product_name
              ORDER BY units_sold DESC, revenue DESC
-             LIMIT 5"
+             LIMIT 5'
         )->fetchAll();
-    } catch (\PDOException $e) {
+    } catch (PDOException $e) {
         // sales/sale_items tables may not exist yet — run database/pos-schema.sql
     }
 }
@@ -89,32 +89,32 @@ if (isset($pdo) && $pdo instanceof PDO) {
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <a href="pos.php" class="block bg-purple-600 hover:bg-purple-700 text-white rounded p-6">
+        <a href="pos.php" class="block bg-green-600 hover:bg-green-700 text-white rounded p-6">
             <p class="font-bold text-lg mb-1">Point of Sale</p>
-            <p class="text-sm text-purple-100">Ring up a walk-in sale and print a receipt.</p>
+            <p class="text-sm text-green-100">Ring up a walk-in sale and print a receipt.</p>
         </a>
-        <a href="inventory.php" class="block bg-white border border-gray-200 hover:border-purple-600 rounded p-6">
+        <a href="inventory.php" class="block bg-white border border-gray-200 hover:border-green-600 rounded p-6">
             <p class="font-bold text-lg mb-1">Inventory</p>
             <p class="text-sm text-gray-500">Check stock levels and update quantities.</p>
         </a>
-        <a href="quotation.php" class="block bg-white border border-gray-200 hover:border-purple-600 rounded p-6">
+        <a href="quotation.php" class="block bg-white border border-gray-200 hover:border-green-600 rounded p-6">
             <p class="font-bold text-lg mb-1">Quotations</p>
             <p class="text-sm text-gray-500">Build a printable price quote for a customer.</p>
         </a>
     </div>
 
-    <?php if (!empty($lowStock)): ?>
+    <?php if (! empty($lowStock)) { ?>
         <div class="bg-red-50 border border-red-300 text-red-800 rounded p-4">
             <p class="font-semibold text-sm mb-2">⚠ Low stock</p>
             <ul class="text-sm list-disc list-inside space-y-1">
-                <?php foreach ($lowStock as $item): ?>
+                <?php foreach ($lowStock as $item) { ?>
                     <li><?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?> — <?= (int) $item['stock_quantity'] ?> left</li>
-                <?php endforeach; ?>
+                <?php } ?>
             </ul>
         </div>
-    <?php endif; ?>
+    <?php } ?>
 
-    <?php if (!empty($topSellingItems)): ?>
+    <?php if (! empty($topSellingItems)) { ?>
         <div class="mt-10 bg-white border border-gray-200 rounded p-4">
             <h2 class="text-lg font-bold mb-4">Top Selling Products</h2>
             <div class="overflow-x-auto">
@@ -127,18 +127,18 @@ if (isset($pdo) && $pdo instanceof PDO) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($topSellingItems as $item): ?>
+                        <?php foreach ($topSellingItems as $item) { ?>
                             <tr class="border-b border-gray-100">
                                 <td class="py-3 pr-4 font-medium"><?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="py-3 pr-4"><?= (int) $item['units_sold'] ?></td>
                                 <td class="py-3 pr-4">₱<?= number_format((float) $item['revenue'], 2) ?></td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>
         </div>
-    <?php endif; ?>
+    <?php } ?>
 </section>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__.'/footer.php'; ?>

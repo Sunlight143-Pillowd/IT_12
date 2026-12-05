@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\ProductUnit;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\StoreOrder;
@@ -351,14 +352,18 @@ class CartWorkflowTest extends TestCase
             ->assertSee('Pickup location')
             ->assertSee(config('store.address'))
             ->assertSee('x-show="shippingChoice !== \'pickup\'"', false)
-            ->assertSee('x-bind:disabled="shippingChoice === \'outside_davao\'"', false)
-            ->assertSee('paymentMethod = \'gcash\'', false)
+            ->assertSee('x-bind:disabled="shippingChoice === \'home_delivery\'"', false)
+            ->assertSee('if (shippingChoice === \'home_delivery\') paymentMethod = \'cash\'', false)
+            ->assertSee('Home Delivery')
+            ->assertSee('Cash payment only')
+            ->assertDontSee('Davao City rider')
+            ->assertDontSee('Outside Davao City')
             ->assertSee('First name')
             ->assertSee('Street address')
             ->assertSee('Place order');
     }
 
-    public function test_checkout_rejects_cash_for_outside_davao_delivery(): void
+    public function test_checkout_rejects_non_cash_payment_for_home_delivery(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
         $this->post(route('cart.items.store', $product));
@@ -370,9 +375,9 @@ class CartWorkflowTest extends TestCase
             'customer_phone' => '09170000000',
             'address_line_1' => '123 Main Street',
             'address_city' => 'Tagum City',
-            'payment_method' => 'cash',
+            'payment_method' => 'gcash',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'outside_davao',
+            'shipping_zone' => 'home_delivery',
         ])->assertRedirect(route('checkout.index'))
             ->assertSessionHasErrors('payment_method');
 
@@ -433,7 +438,7 @@ class CartWorkflowTest extends TestCase
             'customer_phone' => '09170000000',
             'payment_method' => 'cash',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'outside_davao',
+            'shipping_zone' => 'home_delivery',
         ])->assertRedirect(route('checkout.index'))
             ->assertSessionHasErrors(['address_line_1', 'address_city']);
 
@@ -458,8 +463,7 @@ class CartWorkflowTest extends TestCase
             'postal_code' => '8000',
             'payment_method' => 'cash',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 3,
+            'shipping_zone' => 'home_delivery',
         ])->assertRedirect(route('cart.index'));
 
         $this->assertDatabaseHas('store_orders', [
@@ -467,9 +471,9 @@ class CartWorkflowTest extends TestCase
             'customer_email' => 'delivery-checkout@example.com',
             'billing_address' => '123 Main Street, Unit 4, Davao City, Davao del Sur, 8000, Philippines',
             'delivery_address' => '123 Main Street, Unit 4, Davao City, Davao del Sur, 8000, Philippines',
-            'shipping_zone' => 'davao_city',
-            'shipping_fee' => 79,
-            'total_amount' => 579,
+            'shipping_zone' => 'home_delivery',
+            'shipping_fee' => null,
+            'total_amount' => 500,
             'status' => 'pending',
         ]);
         $this->assertSame(2, $product->fresh()->stock_quantity);
@@ -485,29 +489,28 @@ class CartWorkflowTest extends TestCase
             'customer_name' => 'Delivery Customer',
             'customer_email' => 'delivery@example.com',
             'customer_phone' => '09170000000',
-            'payment_method' => 'gcash',
+            'payment_method' => 'cash',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 3,
+            'shipping_zone' => 'home_delivery',
             'delivery_address' => 'Sandawa, Davao City',
         ])->assertRedirect(route('cart.index'));
 
         $this->assertDatabaseHas('store_orders', [
             'customer_name' => 'Delivery Customer',
             'customer_phone' => '09170000000',
-            'payment_method' => 'gcash',
+            'payment_method' => 'cash',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 3,
-            'shipping_fee' => 79,
-            'total_amount' => 579,
+            'shipping_zone' => 'home_delivery',
+            'shipping_distance_km' => null,
+            'shipping_fee' => null,
+            'total_amount' => 500,
             'delivery_address' => 'Sandawa, Davao City',
             'status' => 'pending',
         ]);
         $this->assertSame(2, $product->fresh()->stock_quantity);
     }
 
-    public function test_davao_city_shipping_uses_the_base_rate_then_charges_for_each_succeeding_kilometer(): void
+    public function test_home_delivery_requires_staff_to_confirm_shipping_fee(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
         $this->post(route('cart.items.store', $product));
@@ -516,37 +519,17 @@ class CartWorkflowTest extends TestCase
             'customer_name' => 'Davao Delivery Customer',
             'customer_email' => 'davao@example.com',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 6,
+            'shipping_zone' => 'home_delivery',
             'delivery_address' => 'Davao City',
         ])->assertRedirect(route('cart.index'));
 
         $this->assertDatabaseHas('store_orders', [
             'customer_email' => 'davao@example.com',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 6,
-            'shipping_fee' => 109,
-            'total_amount' => 609,
+            'shipping_zone' => 'home_delivery',
+            'shipping_distance_km' => null,
+            'shipping_fee' => null,
+            'total_amount' => 500,
         ]);
-    }
-
-    public function test_davao_city_delivery_requires_a_positive_distance(): void
-    {
-        $product = Product::factory()->create(['stock_quantity' => 1]);
-        $this->post(route('cart.items.store', $product));
-
-        $this->from(route('cart.index'))->post(route('cart.order'), [
-            'customer_name' => 'Invalid Distance Customer',
-            'customer_email' => 'invalid-distance@example.com',
-            'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 0,
-            'delivery_address' => 'Davao City',
-        ])->assertRedirect(route('cart.index'))
-            ->assertSessionHasErrors('shipping_distance_km');
-
-        $this->assertDatabaseCount('store_orders', 0);
-        $this->assertSame([$product->id => 1], session('cart'));
     }
 
     public function test_pickup_orders_cannot_include_a_delivery_shipping_zone(): void
@@ -558,7 +541,7 @@ class CartWorkflowTest extends TestCase
             'customer_name' => 'Pickup Customer',
             'customer_email' => 'pickup@example.com',
             'fulfillment_method' => 'pickup',
-            'shipping_zone' => 'outside_davao',
+            'shipping_zone' => 'home_delivery',
         ])->assertRedirect(route('cart.index'))
             ->assertSessionHasErrors('shipping_zone');
 
@@ -566,7 +549,7 @@ class CartWorkflowTest extends TestCase
         $this->assertSame([$product->id => 1], session('cart'));
     }
 
-    public function test_outside_davao_order_requires_staff_to_confirm_shipping_before_acceptance(): void
+    public function test_home_delivery_order_requires_staff_to_confirm_shipping_before_acceptance(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
         $this->post(route('cart.items.store', $product));
@@ -574,14 +557,14 @@ class CartWorkflowTest extends TestCase
             'customer_name' => 'Outside Davao Customer',
             'customer_email' => 'outside@example.com',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'outside_davao',
+            'shipping_zone' => 'home_delivery',
             'delivery_address' => 'Tagum City',
         ])->assertRedirect(route('cart.index'))
             ->assertSessionHas('status', 'Order #1 placed successfully. It is pending staff confirmation. Staff will confirm the shipping fee before accepting your order.');
 
         $this->assertDatabaseHas('store_orders', [
             'customer_email' => 'outside@example.com',
-            'payment_method' => 'gcash',
+            'payment_method' => 'cash',
         ]);
 
         $order = StoreOrder::query()->firstOrFail();
@@ -774,6 +757,52 @@ class CartWorkflowTest extends TestCase
             ->assertSee($product->name.' × 1');
     }
 
+    public function test_accepting_a_serialized_order_assigns_random_serial_numbers_to_purchased_units(): void
+    {
+        $product = Product::factory()->create([
+            'sku' => 'RAM-TEST',
+            'requires_serial' => true,
+            'warranty_months' => 24,
+            'stock_quantity' => 2,
+        ]);
+        $order = StoreOrder::create([
+            'customer_name' => 'Serialized Order Buyer',
+            'total_amount' => (float) $product->price * 2,
+            'status' => 'pending',
+            'payment_method' => 'cash',
+            'fulfillment_method' => 'pickup',
+        ]);
+        $order->items()->create([
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'quantity' => 2,
+            'unit_price' => $product->price,
+            'subtotal' => (float) $product->price * 2,
+        ]);
+
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+
+        $this->actingAs($admin)
+            ->post(route('dashboard.orders.accept', $order))
+            ->assertRedirect();
+
+        $units = ProductUnit::query()
+            ->where('product_id', $product->id)
+            ->where('status', 'sold')
+            ->get();
+
+        $this->assertCount(2, $units);
+        $this->assertSame(2, $units->pluck('serial_number')->filter()->unique()->count());
+
+        foreach ($units as $unit) {
+            $this->assertMatchesRegularExpression('/^RAM-TEST-[A-Z0-9]{10}$/', $unit->serial_number);
+            $this->assertSame(24, $unit->warranty_months);
+            $this->assertNotNull($unit->sale_item_id);
+        }
+
+        $this->assertSame(0, $product->fresh()->stock_quantity);
+    }
+
     public function test_admin_or_employee_can_accept_a_pending_order(): void
     {
         $product = Product::factory()->create(['price' => 1000, 'stock_quantity' => 2]);
@@ -783,8 +812,7 @@ class CartWorkflowTest extends TestCase
             'total_amount' => 1079,
             'status' => 'pending',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'davao_city',
-            'shipping_distance_km' => 3,
+            'shipping_zone' => 'home_delivery',
             'shipping_fee' => 79,
         ]);
         $order->items()->create([
@@ -866,7 +894,7 @@ class CartWorkflowTest extends TestCase
             'total_amount' => 800,
             'status' => 'pending',
             'fulfillment_method' => 'delivery',
-            'shipping_zone' => 'outside_davao',
+            'shipping_zone' => 'home_delivery',
         ]);
         $order->items()->create([
             'product_id' => $product->id,

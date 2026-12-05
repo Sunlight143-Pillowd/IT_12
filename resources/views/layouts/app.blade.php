@@ -34,6 +34,8 @@
                 {{ $slot }}
             </main>
             @include('layouts.footer')
+            @include('layouts.store-chatbot')
         </div>
+        @stack('scripts')
     </body>
 </html>

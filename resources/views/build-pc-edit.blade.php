@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800 leading-tight">Edit PC Build</h2>
-            <a href="{{ $isCustomer ? route('buildpc.customer') : route('buildpc.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-600 hover:text-purple-600">
+            <a href="{{ $isCustomer ? route('buildpc.customer') : route('buildpc.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-green-600 hover:text-green-600">
                 Back to builds
             </a>
         </div>
@@ -16,7 +16,7 @@
                         <p class="text-xs font-bold uppercase tracking-[0.2em] text-gray-500">Build</p>
                         <h3 class="mt-2 text-2xl font-black text-gray-900">{{ $pcBuild->build_number }}</h3>
                     </div>
-                    <span class="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-purple-700">{{ $pcBuild->status }}</span>
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-green-700">{{ $pcBuild->status }}</span>
                 </div>
 
                 <form method="POST" action="{{ $isCustomer ? route('buildpc.customer.update', $pcBuild) : route('buildpc.update', $pcBuild) }}">
@@ -66,12 +66,12 @@
                             </table>
                         </div>
 
-                        <div class="mt-4 flex items-center justify-between rounded-lg border border-purple-200 bg-purple-50 px-4 py-3">
+                        <div class="mt-4 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3">
                             <div>
-                                <span class="block text-sm font-bold uppercase tracking-[0.2em] text-purple-700">Estimated total (VAT included)</span>
-                                <span class="mt-1 block text-xs text-purple-700">Catalog prices include 12% Philippine VAT.</span>
+                                <span class="block text-sm font-bold uppercase tracking-[0.2em] text-green-700">Estimated total (VAT included)</span>
+                                <span class="mt-1 block text-xs text-green-700">Catalog prices include 12% Philippine VAT.</span>
                             </div>
-                            <span id="build-total" class="text-2xl font-black text-purple-700">₱0.00</span>
+                            <span id="build-total" class="text-2xl font-black text-green-700">₱0.00</span>
                         </div>
                         <dl class="mt-3 space-y-2 px-1 text-sm">
                             <div class="flex justify-between gap-4 text-gray-600"><dt>Amount before VAT</dt><dd id="build-net">₱0.00</dd></div>
@@ -122,7 +122,7 @@
                     <tr>
                         <td class="px-3 py-3 font-semibold text-gray-900">${option.dataset.name}</td>
                         <td class="px-3 py-3 text-gray-700">${available >= 1 ? `${available} available` : 'Out of stock'}</td>
-                        <td class="px-3 py-3 text-right font-bold text-purple-700">${formatMoney(price)}</td>
+                        <td class="px-3 py-3 text-right font-bold text-green-700">${formatMoney(price)}</td>
                     </tr>
                 `);
             });

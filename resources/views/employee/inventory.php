@@ -1,7 +1,7 @@
 <?php
 $activeEmployeeNav = 'inventory';
 $pageTitle = 'Inventory — Davao Boss Computer';
-include __DIR__ . '/header.php';
+include __DIR__.'/header.php';
 
 $locationLabel = function (array $product): string {
     $location = strtolower((string) ($product['stock_location'] ?? ''));
@@ -25,7 +25,7 @@ $colorClass = function (string $status): string {
     return match ($status) {
         'Warehouse' => 'bg-blue-50 text-blue-700 border-blue-200',
         'Store' => 'bg-amber-50 text-amber-700 border-amber-200',
-        'Used in PC' => 'bg-purple-50 text-purple-700 border-purple-200',
+        'Used in PC' => 'bg-green-50 text-green-700 border-green-200',
         default => 'bg-gray-50 text-gray-700 border-gray-200',
     };
 };
@@ -60,9 +60,9 @@ $products = $pdo->query('SELECT * FROM products ORDER BY type, name')->fetchAll(
 <section class="max-w-6xl mx-auto px-4 py-8">
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-bold">Inventory</h1>
-        <?php if (isset($_GET['updated'])): ?>
+        <?php if (isset($_GET['updated'])) { ?>
             <span class="bg-green-50 border border-green-300 text-green-800 text-sm rounded px-3 py-1.5">Stock updated.</span>
-        <?php endif; ?>
+        <?php } ?>
     </div>
 
     <div class="mb-6 bg-white border border-gray-200 rounded p-4">
@@ -75,16 +75,16 @@ $products = $pdo->query('SELECT * FROM products ORDER BY type, name')->fetchAll(
             <div>
                 <label class="block text-[11px] uppercase tracking-wide text-gray-500 mb-1">Type</label>
                 <select name="type" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
-                    <?php foreach ($productTypes as $value => $label): ?>
+                    <?php foreach ($productTypes as $value => $label) { ?>
                         <option value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
-                    <?php endforeach; ?>
+                    <?php } ?>
                 </select>
             </div>
             <div>
                 <label class="block text-[11px] uppercase tracking-wide text-gray-500 mb-1">Category</label>
                 <select name="category" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
                     <option value="general" selected>general</option>
-                    <?php foreach ($productTypes as $value => $label): ?>
+                    <?php foreach ($productTypes as $value => $label) { ?>
                         <?php $categoryOption = match ($value) {
                             'desktop' => 'Desktop',
                             'laptop' => 'Laptop',
@@ -92,13 +92,13 @@ $products = $pdo->query('SELECT * FROM products ORDER BY type, name')->fetchAll(
                             default => strtoupper(str_replace('_', ' ', $label)),
                         }; ?>
                         <option value="<?= htmlspecialchars($categoryOption, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($categoryOption, ENT_QUOTES, 'UTF-8') ?></option>
-                    <?php endforeach; ?>
-                    <?php foreach ($products as $product): ?>
+                    <?php } ?>
+                    <?php foreach ($products as $product) { ?>
                         <?php $categoryName = trim((string) ($product['category'] ?? '')); ?>
-                        <?php if ($categoryName !== '' && $categoryName !== 'general'): ?>
+                        <?php if ($categoryName !== '' && $categoryName !== 'general') { ?>
                             <option value="<?= htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8') ?></option>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
+                        <?php } ?>
+                    <?php } ?>
                 </select>
             </div>
             <div>
@@ -126,7 +126,7 @@ $products = $pdo->query('SELECT * FROM products ORDER BY type, name')->fetchAll(
                 <input type="text" name="description" placeholder="Optional description" class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
             </div>
             <div class="xl:col-span-7 flex justify-end">
-                <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-4 py-2 rounded">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded">
                     Add Item
                 </button>
             </div>
@@ -149,11 +149,11 @@ $products = $pdo->query('SELECT * FROM products ORDER BY type, name')->fetchAll(
             </tr>
         </thead>
         <tbody id="inventory-rows">
-            <?php foreach ($products as $product): ?>
+            <?php foreach ($products as $product) { ?>
                 <?php $isLow = $product['stock_quantity'] <= $product['low_stock_threshold']; ?>
                 <?php $status = $locationLabel($product); ?>
                 <tr class="border-b border-gray-100 inventory-row"
-                    data-search="<?= htmlspecialchars(strtolower($product['name'] . ' ' . $product['type'] . ' ' . $product['category'] . ' ' . $status), ENT_QUOTES, 'UTF-8') ?>">
+                    data-search="<?= htmlspecialchars(strtolower($product['name'].' '.$product['type'].' '.$product['category'].' '.$status), ENT_QUOTES, 'UTF-8') ?>">
                     <td class="py-3 pr-4 font-medium"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td class="py-3 pr-4 text-gray-500 capitalize"><?= htmlspecialchars($product['type'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td class="py-3 pr-4 text-gray-500"><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -172,19 +172,19 @@ $products = $pdo->query('SELECT * FROM products ORDER BY type, name')->fetchAll(
                             <input type="number" name="stock_quantity" min="0" value="<?= (int) $product['stock_quantity'] ?>"
                                    class="w-20 border border-gray-300 rounded px-2 py-1">
                             <select name="stock_location" class="border border-gray-300 rounded px-2 py-1 text-xs">
-                                <?php foreach (['warehouse' => 'Warehouse', 'store' => 'Store', 'used_in_pc' => 'Used in PC'] as $value => $label): ?>
+                                <?php foreach (['warehouse' => 'Warehouse', 'store' => 'Store', 'used_in_pc' => 'Used in PC'] as $value => $label) { ?>
                                     <option value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" <?= strtolower((string) ($product['stock_location'] ?? 'warehouse')) === $value ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
                                     </option>
-                                <?php endforeach; ?>
+                                <?php } ?>
                             </select>
-                            <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-1.5 rounded">
+                            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded">
                                 Save
                             </button>
                         </form>
                     </td>
                 </tr>
-            <?php endforeach; ?>
+            <?php } ?>
         </tbody>
     </table>
 </section>
@@ -198,4 +198,4 @@ document.getElementById('inventory-search').addEventListener('input', function (
 });
 </script>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__.'/footer.php'; ?>

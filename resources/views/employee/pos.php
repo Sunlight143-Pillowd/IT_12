@@ -1,29 +1,29 @@
 <?php
 $activeEmployeeNav = 'pos';
 $pageTitle = 'Point of Sale — Davao Boss Computer';
-include __DIR__ . '/header.php';
+include __DIR__.'/header.php';
 
 $products = [];
 if (isset($pdo) && $pdo instanceof PDO) {
     try {
         $products = $pdo->query(
-            "SELECT p.id, p.name, p.category, p.type, p.price, p.stock_quantity,
+            'SELECT p.id, p.name, p.category, p.type, p.price, p.stock_quantity,
                     COALESCE(SUM(si.quantity), 0) AS units_sold,
                     COALESCE(SUM(si.subtotal), 0) AS total_revenue
              FROM products p
              LEFT JOIN sale_items si ON si.product_id = p.id
              WHERE p.is_active = 1 AND p.stock_quantity > 0
              GROUP BY p.id, p.name, p.category, p.type, p.price, p.stock_quantity
-             ORDER BY p.name"
+             ORDER BY p.name'
         )->fetchAll();
-    } catch (\PDOException $e) {
+    } catch (PDOException $e) {
         $products = $pdo->query(
-            "SELECT id, name, category, type, price, stock_quantity,
+            'SELECT id, name, category, type, price, stock_quantity,
                     0 AS units_sold,
                     0 AS total_revenue
              FROM products
              WHERE is_active = 1 AND stock_quantity > 0
-             ORDER BY name"
+             ORDER BY name'
         )->fetchAll();
     }
 }
@@ -37,21 +37,21 @@ if (isset($pdo) && $pdo instanceof PDO) {
                class="w-full border border-gray-300 rounded px-3 py-2 text-sm mb-4">
 
         <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
-            <?php foreach ($products as $product): ?>
-                <button type="button" class="pos-product-btn text-left border border-gray-200 rounded p-3 hover:border-purple-600 bg-white"
-                        data-search="<?= htmlspecialchars(strtolower($product['name'] . ' ' . $product['category']), ENT_QUOTES, 'UTF-8') ?>"
+            <?php foreach ($products as $product) { ?>
+                <button type="button" class="pos-product-btn text-left border border-gray-200 rounded p-3 hover:border-green-600 bg-white"
+                        data-search="<?= htmlspecialchars(strtolower($product['name'].' '.$product['category']), ENT_QUOTES, 'UTF-8') ?>"
                         data-id="<?= (int) $product['id'] ?>"
                         data-name="<?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>"
                         data-price="<?= (float) $product['price'] ?>"
                         data-stock="<?= (int) $product['stock_quantity'] ?>">
                     <p class="text-sm font-semibold"><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></p>
                     <p class="text-xs text-gray-500"><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <p class="text-sm font-bold text-purple-600 mt-1">₱<?= number_format($product['price']) ?></p>
+                    <p class="text-sm font-bold text-green-600 mt-1">₱<?= number_format($product['price']) ?></p>
                     <p class="text-[11px] text-gray-400"><?= (int) $product['stock_quantity'] ?> in stock</p>
                     <p class="text-[11px] text-gray-500 mt-1"><?= (int) $product['units_sold'] ?> sold</p>
                     <p class="text-[11px] text-gray-500">Revenue: ₱<?= number_format((float) $product['total_revenue'], 2) ?></p>
                 </button>
-            <?php endforeach; ?>
+            <?php } ?>
         </div>
     </div>
 
@@ -72,7 +72,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
             </div>
 
             <button type="submit" id="checkout-btn" disabled
-                    class="w-full mt-4 bg-purple-600 hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm tracking-wide px-6 py-3 rounded">
+                    class="w-full mt-4 bg-green-600 hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm tracking-wide px-6 py-3 rounded">
                 Complete Sale
             </button>
         </form>
@@ -184,4 +184,4 @@ if (isset($pdo) && $pdo instanceof PDO) {
 })();
 </script>
 
-<?php include __DIR__ . '/footer.php'; ?>
+<?php include __DIR__.'/footer.php'; ?>

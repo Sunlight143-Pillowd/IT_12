@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Suppliers</h2>
-            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
         </div>
     </x-slot>
 
@@ -29,7 +29,7 @@
                     <input name="email" type="email" placeholder="Email" class="rounded border-gray-300 text-sm">
                     <input name="address" placeholder="Address" class="rounded border-gray-300 text-sm sm:col-span-2">
                     <textarea name="notes" rows="2" placeholder="Notes" class="rounded border-gray-300 text-sm sm:col-span-2 xl:col-span-3"></textarea>
-                    <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800 xl:col-span-3">Add supplier</button>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 xl:col-span-3">Add supplier</button>
                 </form>
             </section>
 
@@ -50,12 +50,12 @@
                             <textarea name="notes" rows="2" aria-label="Supplier notes" class="rounded border-gray-300 text-sm sm:col-span-2">{{ $supplier->notes }}</textarea>
                             <label class="flex items-center gap-2 text-sm text-gray-700">
                                 <input type="hidden" name="is_active" value="0">
-                                <input type="checkbox" name="is_active" value="1" @checked($supplier->is_active) class="rounded border-gray-300 text-purple-700">
+                                <input type="checkbox" name="is_active" value="1" @checked($supplier->is_active) class="rounded border-gray-300 text-green-700">
                                 Active
                             </label>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs text-gray-500">{{ $supplier->stock_ins_count }} deliveries</span>
-                                <button class="rounded border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-800 hover:bg-purple-100">Save</button>
+                                <button class="rounded border border-green-200 bg-green-50 px-3 py-2 text-xs font-bold text-green-800 hover:bg-green-100">Save</button>
                             </div>
                         </form>
                         <form method="POST" action="{{ route('suppliers.destroy', $supplier) }}" class="flex justify-end px-5 pb-4" onsubmit="return confirm('Remove this supplier? Linked delivery history will remain.')">

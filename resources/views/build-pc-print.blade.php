@@ -47,7 +47,16 @@
         <tbody>
             @foreach ($pcBuild->items as $item)
                 <tr>
-                    <td>{{ $item->product->name }}</td>
+                    <td>
+                        {{ $item->product->name }}
+                        @if ($pcBuild->sale)
+                            @foreach ($pcBuild->sale->items->where('product_id', $item->product_id) as $saleItem)
+                                @foreach ($saleItem->units as $unit)
+                                    <div style="margin-top: 4px; font-size: 12px; color: #4b5563;">Serial: {{ $unit->serial_number ?: 'Not recorded' }}</div>
+                                @endforeach
+                            @endforeach
+                        @endif
+                    </td>
                     <td>{{ $item->quantity }}</td>
                     <td>₱{{ number_format($item->unit_price, 2) }}</td>
                     <td>₱{{ number_format($item->subtotal, 2) }}</td>
