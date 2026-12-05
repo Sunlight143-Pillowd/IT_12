@@ -106,7 +106,12 @@
                                     <td class="px-4 py-3">{{ $quotation->customer_contact ?? 'N/A' }}</td>
                                     <td class="px-4 py-3 font-bold text-green-600">₱{{ number_format($quotationVat['total'], 2) }}<span class="block text-xs font-normal text-gray-500">VAT included · ₱{{ number_format($quotationVat['vat'], 2) }}</span></td>
                                     <td class="px-4 py-3">{{ $quotation->items->count() }}</td>
-                                    <td class="px-4 py-3"><a href="{{ route('quotation.show', $quotation) }}" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">View</a></td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-wrap gap-2">
+                                            <a href="{{ route('quotation.show', $quotation) }}" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">View</a>
+                                            <a href="{{ route('quotation.builds', $quotation) }}" class="rounded border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 hover:border-green-600 hover:text-green-800">Build PC</a>
+                                        </div>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>

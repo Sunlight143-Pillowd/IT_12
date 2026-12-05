@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\ServiceCase;
 use Illuminate\Http\RedirectResponse;
@@ -15,23 +16,36 @@ class WarrantyController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = trim($request->string('q')->toString());
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'serial_number' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim((string) ($filters['q'] ?? ''));
+        $productId = isset($filters['product_id']) ? (int) $filters['product_id'] : null;
+        $serialNumber = trim((string) ($filters['serial_number'] ?? ''));
+        $hasSearch = $search !== '' || $productId !== null || $serialNumber !== '';
         $units = collect();
 
-        if ($search !== '') {
-            $units = ProductUnit::query()
+        if ($hasSearch) {
+            $unitsQuery = ProductUnit::query()
                 ->with(['product', 'stockInItem.stockIn.supplier', 'saleItem.sale.customer'])
-                ->where(function ($query) use ($search): void {
-                    $query->where('serial_number', $search)
-                        ->orWhere('lot_code', $search)
-                        ->orWhereHas('product', function ($productQuery) use ($search): void {
-                            $productQuery->where('sku', $search)
-                                ->orWhere('name', 'like', '%'.$search.'%');
-                        });
+                ->when($search !== '', function ($query) use ($search): void {
+                    $query->where(function ($searchQuery) use ($search): void {
+                        $searchQuery->where('serial_number', $search)
+                            ->orWhere('lot_code', $search)
+                            ->orWhereHas('product', function ($productQuery) use ($search): void {
+                                $productQuery->where('sku', $search)
+                                    ->orWhere('name', 'like', '%'.$search.'%');
+                            });
+                    });
                 })
+                ->when($productId !== null, fn ($query) => $query->where('product_id', $productId))
+                ->when($serialNumber !== '', fn ($query) => $query->where('serial_number', 'like', '%'.$serialNumber.'%'))
                 ->latest()
-                ->limit(100)
-                ->get();
+                ->limit(100);
+
+            $units = $unitsQuery->get();
         }
 
         $serviceCases = ServiceCase::query()
@@ -40,8 +54,12 @@ class WarrantyController extends Controller
             ->limit(50)
             ->get();
         $customers = Customer::query()->orderBy('name')->get();
+        $products = Product::query()
+            ->whereHas('units')
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku']);
 
-        return view('warranty', compact('search', 'units', 'serviceCases', 'customers'));
+        return view('warranty', compact('search', 'productId', 'serialNumber', 'hasSearch', 'units', 'serviceCases', 'customers', 'products'));
     }
 
     public function storeCase(Request $request): RedirectResponse

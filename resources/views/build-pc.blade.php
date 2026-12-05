@@ -133,6 +133,9 @@
                                             @if ($build->user?->email)
                                                 <p class="mt-1 break-all text-xs text-gray-500">{{ $build->user->email }}</p>
                                             @endif
+                                            @if ($build->customer_phone)
+                                                <p class="mt-1 break-all text-xs text-gray-500">{{ $build->customer_phone }}</p>
+                                            @endif
                                         </div>
 
                                         <div class="rounded-xl border border-gray-200 bg-white p-3">

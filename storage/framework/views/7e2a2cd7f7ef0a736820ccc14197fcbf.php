@@ -143,6 +143,9 @@
                                             <?php if($build->user?->email): ?>
                                                 <p class="mt-1 break-all text-xs text-gray-500"><?php echo e($build->user->email); ?></p>
                                             <?php endif; ?>
+                                            <?php if($build->customer_phone): ?>
+                                                <p class="mt-1 break-all text-xs text-gray-500"><?php echo e($build->customer_phone); ?></p>
+                                            <?php endif; ?>
                                         </div>
 
                                         <div class="rounded-xl border border-gray-200 bg-white p-3">

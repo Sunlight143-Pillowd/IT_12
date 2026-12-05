@@ -21,15 +21,31 @@
 
             <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h3 class="mb-3 text-lg font-bold text-gray-900">Verify Coverage</h3>
-                <p class="mb-4 text-sm text-gray-600">Search by serial number, lot code, SKU, or product name to view the receipt and warranty dates.</p>
-                <form method="GET" action="{{ route('warranty.index') }}" class="flex flex-col gap-2 sm:flex-row">
-                    <input name="q" value="{{ $search }}" autofocus placeholder="Serial, lot code, SKU, or product" class="min-w-0 flex-1 rounded border-gray-300 text-sm">
-                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Look up product</button>
+                <p class="mb-4 text-sm text-gray-600">Search by serial number, lot code, SKU, or product name, or narrow results by product and serial number.</p>
+                <form method="GET" action="{{ route('warranty.index') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(14rem,1fr)_minmax(14rem,1fr)_auto_auto] lg:items-end">
+                    <label class="block text-xs font-semibold text-gray-600">
+                        Search
+                        <input name="q" value="{{ $search }}" autofocus placeholder="Lot code, SKU, or product name" class="mt-1 block w-full rounded border-gray-300 text-sm">
+                    </label>
+                    <label class="block text-xs font-semibold text-gray-600">
+                        Product
+                        <select name="product_id" class="mt-1 block w-full rounded border-gray-300 text-sm">
+                            <option value="">All products</option>
+                            @foreach ($products as $product)
+                                <option value="{{ $product->id }}" @selected($productId === $product->id)>{{ $product->name }}{{ $product->sku ? ' · '.$product->sku : '' }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="block text-xs font-semibold text-gray-600">
+                        Serial number
+                        <input name="serial_number" value="{{ $serialNumber }}" placeholder="Enter serial number" class="mt-1 block w-full rounded border-gray-300 text-sm">
+                    </label>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Search</button>
                     <a href="{{ route('warranty.index') }}" class="rounded border border-gray-300 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50">Clear</a>
                 </form>
             </section>
 
-            @if ($search !== '')
+            @if ($hasSearch)
                 <section class="space-y-3">
                     <h3 class="text-lg font-bold text-gray-900">Matching Product Units</h3>
                     @forelse ($units as $unit)

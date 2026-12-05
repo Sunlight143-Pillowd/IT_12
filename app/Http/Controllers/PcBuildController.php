@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePcBuildRequest;
+use App\Models\Customer;
 use App\Models\PcBuild;
 use App\Models\Product;
 use App\Models\User;
@@ -29,6 +30,23 @@ class PcBuildController extends Controller
             ->with(['items.product', 'user', 'sale.items.units'])
             ->latest()
             ->get();
+
+        $customerEmails = $customerBuildManagement
+            ->map(fn (PcBuild $build): ?string => $build->user?->email ?: $build->customer_email)
+            ->filter()
+            ->map(fn (string $email): string => trim($email))
+            ->unique(fn (string $email): string => strtolower($email))
+            ->values();
+
+        $customerPhones = Customer::query()
+            ->whereIn('email', $customerEmails)
+            ->get(['email', 'phone'])
+            ->keyBy(fn (Customer $customer): string => strtolower((string) $customer->email));
+
+        foreach ($customerBuildManagement as $build) {
+            $email = strtolower((string) ($build->user?->email ?: $build->customer_email));
+            $build->customer_phone = $customerPhones->get($email)?->phone;
+        }
 
         $products = $this->pcBuildService->availableProducts();
 
