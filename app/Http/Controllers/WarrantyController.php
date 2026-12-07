@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\ServiceCase;
 use Illuminate\Http\RedirectResponse;
@@ -18,13 +17,22 @@ class WarrantyController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:255'],
-            'product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'category' => ['nullable', Rule::in([
+                'Ready to Ship',
+                'Gaming',
+                'Thin & Light',
+                'Performance',
+                'Peripherals',
+                'Displays',
+                'CPU',
+                'Motherboard',
+            ])],
             'serial_number' => ['nullable', 'string', 'max:255'],
         ]);
         $search = trim((string) ($filters['q'] ?? ''));
-        $productId = isset($filters['product_id']) ? (int) $filters['product_id'] : null;
+        $category = isset($filters['category']) ? trim((string) $filters['category']) : '';
         $serialNumber = trim((string) ($filters['serial_number'] ?? ''));
-        $hasSearch = $search !== '' || $productId !== null || $serialNumber !== '';
+        $hasSearch = $search !== '' || $request->has('category') || $serialNumber !== '';
         $units = collect();
 
         if ($hasSearch) {
@@ -40,7 +48,15 @@ class WarrantyController extends Controller
                             });
                     });
                 })
-                ->when($productId !== null, fn ($query) => $query->where('product_id', $productId))
+                ->when($category !== '', function ($query) use ($category): void {
+                    $categoryNames = $category === 'Motherboard'
+                        ? ['Motherboard', 'Mother Board']
+                        : [$category];
+
+                    $query->whereHas('product', function ($productQuery) use ($categoryNames): void {
+                        $productQuery->whereIn('category', $categoryNames);
+                    });
+                })
                 ->when($serialNumber !== '', fn ($query) => $query->where('serial_number', 'like', '%'.$serialNumber.'%'))
                 ->latest()
                 ->limit(100);
@@ -54,12 +70,18 @@ class WarrantyController extends Controller
             ->limit(50)
             ->get();
         $customers = Customer::query()->orderBy('name')->get();
-        $products = Product::query()
-            ->whereHas('units')
-            ->orderBy('name')
-            ->get(['id', 'name', 'sku']);
+        $categoryOptions = [
+            'Ready to Ship',
+            'Gaming',
+            'Thin & Light',
+            'Performance',
+            'Peripherals',
+            'Displays',
+            'CPU',
+            'Motherboard',
+        ];
 
-        return view('warranty', compact('search', 'productId', 'serialNumber', 'hasSearch', 'units', 'serviceCases', 'customers', 'products'));
+        return view('warranty', compact('search', 'category', 'categoryOptions', 'serialNumber', 'hasSearch', 'units', 'serviceCases', 'customers'));
     }
 
     public function storeCase(Request $request): RedirectResponse
