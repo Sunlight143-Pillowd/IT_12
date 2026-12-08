@@ -30,18 +30,18 @@
 
             <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h3 class="mb-3 text-lg font-bold text-gray-900">Verify Coverage</h3>
-                <p class="mb-4 text-sm text-gray-600">Search by serial number, lot code, SKU, or product name, or narrow results by product and serial number.</p>
+                <p class="mb-4 text-sm text-gray-600">Search by serial number, lot code, SKU, or product name, or narrow results by category and serial number.</p>
                 <form method="GET" action="<?php echo e(route('warranty.index')); ?>" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(14rem,1fr)_minmax(14rem,1fr)_auto_auto] lg:items-end">
                     <label class="block text-xs font-semibold text-gray-600">
                         Search
                         <input name="q" value="<?php echo e($search); ?>" autofocus placeholder="Lot code, SKU, or product name" class="mt-1 block w-full rounded border-gray-300 text-sm">
                     </label>
                     <label class="block text-xs font-semibold text-gray-600">
-                        Product
-                        <select name="product_id" class="mt-1 block w-full rounded border-gray-300 text-sm">
-                            <option value="">All products</option>
-                            <?php $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($product->id); ?>" <?php if($productId === $product->id): echo 'selected'; endif; ?>><?php echo e($product->name); ?><?php echo e($product->sku ? ' · '.$product->sku : ''); ?></option>
+                        Category
+                        <select name="category" class="mt-1 block w-full rounded border-gray-300 text-sm">
+                            <option value="" <?php if($category === ''): echo 'selected'; endif; ?>>All categories</option>
+                            <?php $__currentLoopData = $categoryOptions; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $categoryOption): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($categoryOption); ?>" <?php if($category === $categoryOption): echo 'selected'; endif; ?>><?php echo e($categoryOption === 'Motherboard' ? 'MotherBoard' : $categoryOption); ?></option>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         </select>
                     </label>
