@@ -46,7 +46,7 @@ $categoryLinks = [
                 With 3 easy steps, choose your next gaming PC with our new
                 <span class="font-semibold text-white">Gaming Desktop Advisor</span>
             </p>
-            <a href="/advisor.php" class="inline-block bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm tracking-wide px-6 py-3">
+            <a href="/advisor.php" class="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold text-sm tracking-wide px-6 py-3">
                 START NOW
             </a>
         </div>
@@ -81,7 +81,7 @@ $categoryLinks = [
         <span class="w-2 h-2 rounded-full bg-white"></span>
         <span class="w-2 h-2 rounded-full bg-white"></span>
         <span class="w-2 h-2 rounded-full bg-white"></span>
-        <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+        <span class="w-2 h-2 rounded-full bg-green-600"></span>
         <span class="w-2 h-2 rounded-full bg-white"></span>
     </div>
 </section>
@@ -97,7 +97,7 @@ $categoryLinks = [
             <ul class="space-y-1.5 text-sm font-medium text-gray-700">
                 <?php foreach ($categoryLinks as $category) { ?>
                     <li>
-                        <a href="<?= htmlspecialchars($category['href']) ?>" class="block rounded px-2 py-1.5 hover:bg-purple-50 hover:text-purple-700 transition-colors">
+                        <a href="<?= htmlspecialchars($category['href']) ?>" class="block rounded px-2 py-1.5 hover:bg-green-50 hover:text-green-700 transition-colors">
                             <?= htmlspecialchars($category['label']) ?>
                         </a>
                     </li>
@@ -108,20 +108,20 @@ $categoryLinks = [
         <div class="bg-white border border-gray-200 rounded-md shadow-sm p-4">
             <div class="mb-4 flex items-center justify-between border-b border-gray-200 pb-2">
                 <h3 class="text-sm font-black uppercase tracking-[0.22em] text-gray-600">Featured</h3>
-                <span class="text-xs font-semibold text-purple-600">Powered by ASUS</span>
+                <span class="text-xs font-semibold text-green-600">Powered by ASUS</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <a href="desktops.php" class="group block rounded-lg border border-gray-200 bg-[#fafafa] p-4 hover:border-purple-300 transition-colors">
+                <a href="desktops.php" class="group block rounded-lg border border-gray-200 bg-[#fafafa] p-4 hover:border-green-300 transition-colors">
                     <div class="placeholder-img h-36 mb-4 rounded flex items-center justify-center text-gray-400 text-[11px]">[ DESKTOP IMAGE ]</div>
-                    <h4 class="text-lg font-black text-gray-900 group-hover:text-purple-600">Gaming Desktops</h4>
+                    <h4 class="text-lg font-black text-gray-900 group-hover:text-green-600">Gaming Desktops</h4>
                 </a>
-                <a href="laptops.php" class="group block rounded-lg border border-gray-200 bg-[#fafafa] p-4 hover:border-purple-300 transition-colors">
+                <a href="laptops.php" class="group block rounded-lg border border-gray-200 bg-[#fafafa] p-4 hover:border-green-300 transition-colors">
                     <div class="placeholder-img h-36 mb-4 rounded flex items-center justify-center text-gray-400 text-[11px]">[ LAPTOP IMAGE ]</div>
-                    <h4 class="text-lg font-black text-gray-900 group-hover:text-purple-600">Gaming Laptops</h4>
+                    <h4 class="text-lg font-black text-gray-900 group-hover:text-green-600">Gaming Laptops</h4>
                 </a>
-                <a href="desktops.php?filter=workstation" class="group block rounded-lg border border-gray-200 bg-[#fafafa] p-4 hover:border-purple-300 transition-colors">
+                <a href="desktops.php?filter=workstation" class="group block rounded-lg border border-gray-200 bg-[#fafafa] p-4 hover:border-green-300 transition-colors">
                     <div class="placeholder-img h-36 mb-4 rounded flex items-center justify-center text-gray-400 text-[11px]">[ WORKSTATION IMAGE ]</div>
-                    <h4 class="text-lg font-black text-gray-900 group-hover:text-purple-600">Workstation PCs</h4>
+                    <h4 class="text-lg font-black text-gray-900 group-hover:text-green-600">Workstation PCs</h4>
                 </a>
             </div>
         </div>

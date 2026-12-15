@@ -449,6 +449,58 @@ class PcBuildWorkflowTest extends TestCase
         $this->assertDatabaseHas('pc_builds', ['id' => $build->id, 'status' => 'pending']);
     }
 
+    public function test_accepting_a_customer_build_assigns_random_serial_numbers_for_warranty(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create([
+            'name' => 'Warranty CPU',
+            'sku' => 'CPU-WARRANTY',
+            'type' => 'cpu',
+            'category' => 'CPU',
+            'requires_serial' => true,
+            'warranty_months' => 36,
+            'stock_quantity' => 2,
+        ]);
+        $build = PcBuild::create([
+            'build_number' => 'PC-SERIAL-0001',
+            'customer_name' => $customer->name,
+            'customer_email' => $customer->email,
+            'user_id' => $customer->id,
+            'status' => 'pending',
+            'total_cost' => 12000,
+            'estimated_cost' => 12000,
+        ]);
+        $build->items()->create([
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'unit_price' => 12000,
+            'subtotal' => 12000,
+        ]);
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+
+        $this->actingAs($admin)
+            ->patch(route('dashboard.customer-builds.update', $build), ['status' => 'accepted'])
+            ->assertRedirect();
+
+        $sale = Sale::with('items.units')->where('pc_build_id', $build->id)->firstOrFail();
+        $unit = $sale->items->first()->units->first();
+
+        $this->assertMatchesRegularExpression('/^CPU-WARRANTY-[A-Z0-9]{10}$/', $unit->serial_number);
+        $this->assertSame('sold', $unit->status);
+        $this->assertSame(36, $unit->warranty_months);
+        $this->assertSame(1, $product->fresh()->stock_quantity);
+
+        $this->actingAs($customer)
+            ->get(route('buildpc.show', $build))
+            ->assertOk()
+            ->assertSee($unit->serial_number);
+
+        $this->actingAs($customer)
+            ->get(route('buildpc.print', $build))
+            ->assertOk()
+            ->assertSee($unit->serial_number);
+    }
+
     public function test_customer_build_cancellation_restores_stock_deducted_on_acceptance(): void
     {
         $customer = User::factory()->create();

@@ -111,6 +111,18 @@ class StorefrontCatalogTest extends TestCase
         $this->assertStringNotContainsString('Cart', $productNavigation[1]);
     }
 
+    public function test_storefront_renders_the_shopping_assistant_and_buying_help(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-store-chatbot', false)
+            ->assertSee('Shopping Assistant')
+            ->assertSee('Choose a product')
+            ->assertSee('Add to cart')
+            ->assertSee('Checkout help')
+            ->assertSee('What payment methods are available?', false);
+    }
+
     public function test_guest_can_open_customer_build_page_from_homepage_navigation(): void
     {
         $this->get(route('home'))

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Customers, Credit & Feedback</h2>
-            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
         </div>
     </x-slot>
 
@@ -33,7 +33,7 @@
                     </select>
                     <input name="address" value="{{ old('address') }}" placeholder="Address" class="rounded border-gray-300 text-sm sm:col-span-2">
                     <input name="registered_at" type="date" value="{{ old('registered_at', today()->toDateString()) }}" class="rounded border-gray-300 text-sm">
-                    <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">Add customer</button>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Add customer</button>
                     <textarea name="notes" rows="2" placeholder="Notes" class="rounded border-gray-300 text-sm sm:col-span-2 xl:col-span-4"></textarea>
                 </form>
             </section>
@@ -56,21 +56,21 @@
                                 </select>
                                 <input name="address" value="{{ $customer->address }}" aria-label="Customer address" class="rounded border-gray-300 text-sm sm:col-span-2">
                                 <input name="registered_at" type="date" value="{{ $customer->registered_at?->toDateString() }}" aria-label="Registration date" class="rounded border-gray-300 text-sm">
-                                <button class="rounded border border-purple-200 bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-800 hover:bg-purple-100">Save details</button>
+                                <button class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-100">Save details</button>
                                 <textarea name="notes" rows="2" aria-label="Customer notes" class="rounded border-gray-300 text-sm sm:col-span-2">{{ $customer->notes }}</textarea>
                             </form>
 
                             <div class="space-y-3 rounded-lg bg-gray-50 p-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <h4 class="font-bold text-gray-900">Credit balance</h4>
-                                    <p class="text-sm font-bold text-purple-800">₱{{ number_format((float) $customer->credits->sum('balance_due'), 2) }}</p>
+                                    <p class="text-sm font-bold text-green-800">₱{{ number_format((float) $customer->credits->sum('balance_due'), 2) }}</p>
                                 </div>
                                 <form method="POST" action="{{ route('customers.credits.store', $customer) }}" class="grid gap-2 sm:grid-cols-2">
                                     @csrf
                                     <input name="credit_date" type="date" required value="{{ today()->toDateString() }}" class="rounded border-gray-300 text-sm">
                                     <input name="amount_due" type="number" min="0.01" step="0.01" required placeholder="Amount due" class="rounded border-gray-300 text-sm">
                                     <input name="description" maxlength="255" placeholder="Credit purchase details" class="rounded border-gray-300 text-sm sm:col-span-2">
-                                    <button class="rounded bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800 sm:col-span-2">Record credit purchase</button>
+                                    <button class="rounded bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800 sm:col-span-2">Record credit purchase</button>
                                 </form>
                                 @foreach ($customer->credits as $credit)
                                     <div class="border-t border-gray-200 pt-3 text-sm">
@@ -109,7 +109,7 @@
                                         <option value="{{ $rating }}">{{ $rating }} / 5</option>
                                     @endforeach
                                 </select>
-                                <button class="rounded bg-purple-700 px-3 py-2 text-sm font-semibold text-white hover:bg-purple-800">Save feedback</button>
+                                <button class="rounded bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800">Save feedback</button>
                                 <textarea name="comment" maxlength="2000" rows="2" placeholder="Customer comment" class="rounded border-gray-300 text-sm sm:col-span-4"></textarea>
                             </form>
                             @foreach ($customer->feedback as $feedback)

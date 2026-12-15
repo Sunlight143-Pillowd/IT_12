@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 3) . '/legacy/legacy_auth.php';
+require_once dirname(__DIR__, 3).'/legacy/legacy_auth.php';
 requireEmployee();
 
 $quotationId = (int) ($_GET['id'] ?? 0);
@@ -8,7 +8,7 @@ $stmt = $pdo->prepare('SELECT q.*, u.name AS employee_name FROM quotations q JOI
 $stmt->execute([$quotationId]);
 $quotation = $stmt->fetch();
 
-if (!$quotation) {
+if (! $quotation) {
     http_response_code(404);
     exit('Quotation not found.');
 }
@@ -17,7 +17,7 @@ $itemsStmt = $pdo->prepare('SELECT * FROM quotation_items WHERE quotation_id = ?
 $itemsStmt->execute([$quotationId]);
 $items = $itemsStmt->fetchAll();
 
-$validUntil = date('M j, Y', strtotime($quotation['created_at'] . ' +7 days'));
+$validUntil = date('M j, Y', strtotime($quotation['created_at'].' +7 days'));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -36,8 +36,8 @@ $validUntil = date('M j, Y', strtotime($quotation['created_at'] . ' +7 days'));
 <body class="bg-gray-100 text-gray-900 py-10">
 
     <div class="no-print max-w-2xl mx-auto mb-4 flex items-center justify-between">
-        <a href="quotation.php" class="text-sm text-purple-600 hover:text-purple-800">← New Quotation</a>
-        <button onclick="window.print()" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-4 py-2 rounded">
+        <a href="quotation.php" class="text-sm text-green-600 hover:text-green-800">← New Quotation</a>
+        <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded">
             Print Quotation
         </button>
     </div>
@@ -45,7 +45,7 @@ $validUntil = date('M j, Y', strtotime($quotation['created_at'] . ' +7 days'));
     <div class="max-w-2xl mx-auto bg-white border border-gray-200 rounded p-8">
         <div class="flex items-start justify-between mb-8">
             <div>
-                <p class="text-xl font-black text-purple-600">DAVAO BOSS COMPUTER</p>
+                <p class="text-xl font-black text-green-600">DAVAO BOSS COMPUTER</p>
                 <p class="text-xs text-gray-500">Price Quotation</p>
             </div>
             <div class="text-right text-xs text-gray-600">
@@ -59,9 +59,9 @@ $validUntil = date('M j, Y', strtotime($quotation['created_at'] . ' +7 days'));
             <div>
                 <p class="text-xs uppercase text-gray-400 font-semibold mb-1">Prepared For</p>
                 <p class="font-medium"><?= htmlspecialchars($quotation['customer_name'] ?: '—', ENT_QUOTES, 'UTF-8') ?></p>
-                <?php if ($quotation['customer_contact']): ?>
+                <?php if ($quotation['customer_contact']) { ?>
                     <p class="text-gray-500"><?= htmlspecialchars($quotation['customer_contact'], ENT_QUOTES, 'UTF-8') ?></p>
-                <?php endif; ?>
+                <?php } ?>
             </div>
             <div>
                 <p class="text-xs uppercase text-gray-400 font-semibold mb-1">Prepared By</p>
@@ -79,14 +79,14 @@ $validUntil = date('M j, Y', strtotime($quotation['created_at'] . ' +7 days'));
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($items as $item): ?>
+                <?php foreach ($items as $item) { ?>
                     <tr class="border-b border-gray-100">
                         <td class="py-2"><?= htmlspecialchars($item['product_name'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="py-2 text-center"><?= (int) $item['quantity'] ?></td>
                         <td class="py-2 text-right">₱<?= number_format($item['unit_price'], 2) ?></td>
                         <td class="py-2 text-right">₱<?= number_format($item['subtotal'], 2) ?></td>
                     </tr>
-                <?php endforeach; ?>
+                <?php } ?>
             </tbody>
         </table>
 
@@ -97,12 +97,12 @@ $validUntil = date('M j, Y', strtotime($quotation['created_at'] . ' +7 days'));
             </div>
         </div>
 
-        <?php if ($quotation['notes']): ?>
+        <?php if ($quotation['notes']) { ?>
             <div class="text-sm text-gray-600 border-t border-gray-200 pt-4 mb-4">
                 <p class="text-xs uppercase text-gray-400 font-semibold mb-1">Notes</p>
                 <p><?= nl2br(htmlspecialchars($quotation['notes'], ENT_QUOTES, 'UTF-8')) ?></p>
             </div>
-        <?php endif; ?>
+        <?php } ?>
 
         <p class="text-xs text-gray-400 border-t border-gray-200 pt-4">
             This quotation is valid for 7 days from the date issued. Prices are subject to change without prior notice.

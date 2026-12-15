@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800 leading-tight">Edit Inventory Item</h2>
-            <a href="{{ route('inventory.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Inventory</a>
+            <a href="{{ route('inventory.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Inventory</a>
         </div>
     </x-slot>
 
@@ -49,10 +49,9 @@
                     <label class="text-sm font-semibold text-gray-700">Warranty (months)
                         <input type="number" name="warranty_months" min="0" max="1200" value="{{ old('warranty_months', $product->warranty_months) }}" class="mt-1 w-full rounded border border-gray-300 px-3 py-2 font-normal">
                     </label>
-                    <label class="flex items-center gap-2 self-end pb-2 text-sm font-semibold text-gray-700">
-                        <input type="checkbox" name="requires_serial" value="1" @checked(old('requires_serial', $product->requires_serial)) class="rounded border-gray-300">
-                        Track serial number per unit
-                    </label>
+                    <p class="self-end pb-2 text-sm font-semibold text-green-700">
+                        Serial tracking: Enabled for every unit
+                    </p>
                     <label class="text-sm font-semibold text-gray-700 md:col-span-2">Description
                         <textarea name="description" rows="3" class="mt-1 w-full rounded border border-gray-300 px-3 py-2 font-normal">{{ old('description', $product->description) }}</textarea>
                     </label>
@@ -65,7 +64,7 @@
                             @if ($path)
                                 <img src="{{ asset('storage/'.$path) }}" alt="{{ $label }} for {{ $product->name }}" class="mt-2 mb-2 aspect-video w-full rounded border border-gray-200 object-cover">
                             @endif
-                            <label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-500 hover:text-purple-700">
+                            <label class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-green-500 hover:text-green-700">
                                 <span aria-hidden="true" class="text-lg leading-none">+</span>
                                 <span>Add Photo</span>
                                 <input type="file" name="{{ $field }}" accept="image/jpeg,image/png,image/webp" class="sr-only">
@@ -77,7 +76,7 @@
                 <p class="text-sm text-gray-500">Current stock: <strong class="text-gray-700">{{ $product->stock_quantity }}</strong>. Record quantity changes from a supplier delivery on the Stock In page.</p>
                 <div class="flex justify-end gap-2">
                     <a href="{{ route('inventory.index') }}" class="rounded border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700">Cancel</a>
-                    <button type="submit" class="rounded bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700">Save changes</button>
+                    <button type="submit" class="rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">Save changes</button>
                 </div>
             </form>
         </div>

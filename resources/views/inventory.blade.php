@@ -9,23 +9,23 @@
     <x-slot name="header">
         <div class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-100 text-purple-700" aria-hidden="true">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700" aria-hidden="true">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12v8.5" />
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-purple-700">Back office</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-green-700">Back office</p>
                     <h1 class="text-xl font-bold tracking-tight text-gray-950">{{ __('Inventory') }}</h1>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('dashboard') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:border-gray-400 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                <a href="{{ route('dashboard') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:border-gray-400 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.78 3.22a.75.75 0 0 1 0 1.06L7.06 9h9.19a.75.75 0 0 1 0 1.5H7.06l4.72 4.72a.75.75 0 1 1-1.06 1.06l-6-6a.75.75 0 0 1 0-1.06l6-6a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/></svg>
                     Dashboard
                 </a>
-                <a href="{{ route('stock-in.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-purple-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                <a href="{{ route('stock-in.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 3.5a.75.75 0 0 0-1.5 0v5.75H3.5a.75.75 0 0 0 0 1.5h5.75v5.75a.75.75 0 0 0 1.5 0v-5.75h5.75a.75.75 0 0 0 0-1.5h-5.75V3.5Z"/></svg>
                     Record stock-in
                 </a>
@@ -78,7 +78,7 @@
             <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 <div class="flex flex-col gap-2 border-b border-gray-200 px-5 py-5 sm:px-6">
                     <div class="flex items-center gap-3">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-700" aria-hidden="true">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-700" aria-hidden="true">
                             <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4.75A1.75 1.75 0 0 1 4.75 3h10.5A1.75 1.75 0 0 1 17 4.75v10.5A1.75 1.75 0 0 1 15.25 17H4.75A1.75 1.75 0 0 1 3 15.25V4.75ZM5.5 6a.75.75 0 0 0 0 1.5h9a.75.75 0 0 0 0-1.5h-9Zm0 3.25a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5h-5Z"/></svg>
                         </span>
                         <div>
@@ -89,9 +89,9 @@
                 </div>
 
                 <details class="group border-b border-gray-200" @if ($errors->any()) open @endif>
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500 sm:px-6">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500 sm:px-6">
                         <span class="flex items-center gap-3">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100 text-lg font-medium leading-none text-purple-800" aria-hidden="true">+</span>
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-lg font-medium leading-none text-green-800" aria-hidden="true">+</span>
                             <span>
                                 <span class="block text-sm font-bold text-gray-900">Add a product</span>
                                 <span class="mt-0.5 block text-xs text-gray-500">New items start with zero stock. Record quantities through Stock In.</span>
@@ -107,20 +107,20 @@
                                 <p class="mt-1 text-xs text-gray-500">SKU is generated automatically if you leave it blank.</p>
                                 <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                     <label class="text-xs font-semibold text-gray-700 lg:col-span-2">Product name
-                                        <input type="text" name="name" value="{{ old('name') }}" required maxlength="150" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <input type="text" name="name" value="{{ old('name') }}" required maxlength="150" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700">SKU / barcode
-                                        <input type="text" name="sku" value="{{ old('sku') }}" maxlength="100" placeholder="Auto-generated" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <input type="text" name="sku" value="{{ old('sku') }}" maxlength="100" placeholder="Auto-generated" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700">Type
-                                        <select name="type" required class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <select name="type" required class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                             @foreach ($productTypeOptions as $value => $label)
                                                 <option value="{{ $value }}" @selected(old('type', 'accessory') === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700">Category
-                                        <select name="category" required class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <select name="category" required class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                             <option value="general" @selected(old('category', 'general') === 'general')>General</option>
                                             @foreach ($categories as $category)
                                                 <option value="{{ $category }}" @selected(old('category') === $category)>{{ $category }}</option>
@@ -130,24 +130,24 @@
                                     <label class="text-xs font-semibold text-gray-700">Selling price
                                         <span class="relative mt-1.5 block">
                                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-500">₱</span>
-                                            <input type="number" name="price" min="0" step="1" value="{{ old('price', 0) }}" required class="block w-full rounded-lg border-gray-300 bg-white pl-8 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                            <input type="number" name="price" min="0" step="1" value="{{ old('price', 0) }}" required class="block w-full rounded-lg border-gray-300 bg-white pl-8 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                         </span>
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700">Stock location
-                                        <select name="stock_location" required class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <select name="stock_location" required class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                             @foreach (['warehouse' => 'Warehouse', 'store' => 'Store', 'used_in_pc' => 'Used in PC'] as $value => $label)
                                                 <option value="{{ $value }}" @selected(old('stock_location', 'warehouse') === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700">Low-stock alert level
-                                        <input type="number" name="low_stock_threshold" min="0" value="{{ old('low_stock_threshold', 5) }}" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <input type="number" name="low_stock_threshold" min="0" value="{{ old('low_stock_threshold', 5) }}" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700">Warranty (months)
-                                        <input type="number" name="warranty_months" min="0" max="1200" value="{{ old('warranty_months') }}" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                        <input type="number" name="warranty_months" min="0" max="1200" value="{{ old('warranty_months') }}" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                     </label>
                                     <label class="text-xs font-semibold text-gray-700 sm:col-span-2 lg:col-span-4">Description
-                                        <textarea name="description" rows="2" maxlength="255" placeholder="Optional product details" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">{{ old('description') }}</textarea>
+                                        <textarea name="description" rows="2" maxlength="255" placeholder="Optional product details" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">{{ old('description') }}</textarea>
                                     </label>
                                 </div>
                             </div>
@@ -156,7 +156,7 @@
                                 <h3 class="text-sm font-bold text-gray-900">Product photos</h3>
                                 <div class="mt-3 grid gap-3 sm:grid-cols-3">
                                     @foreach (['image' => 'Main product photo', 'before_image' => 'Before photo', 'after_image' => 'After photo'] as $field => $label)
-                                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white p-3 transition hover:border-purple-400 hover:bg-purple-50/40">
+                                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white p-3 transition hover:border-green-400 hover:bg-green-50/40">
                                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500" aria-hidden="true">
                                                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M1 5.75A2.75 2.75 0 0 1 3.75 3h12.5A2.75 2.75 0 0 1 19 5.75v8.5A2.75 2.75 0 0 1 16.25 17H3.75A2.75 2.75 0 0 1 1 14.25v-8.5ZM4.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm12.28 8.06-3.2-4.27a.75.75 0 0 0-1.2 0l-1.64 2.18-1.2-1.2a.75.75 0 0 0-1.06 0l-3.3 3.3h10.07c.63 0 1.17-.39 1.4-.94l.13-.07Z" clip-rule="evenodd"/></svg>
                                             </span>
@@ -171,14 +171,11 @@
                             </div>
 
                             <div class="flex flex-col gap-4 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                                <label class="inline-flex items-center gap-3 text-sm font-medium text-gray-700">
-                                    <input type="checkbox" name="requires_serial" value="1" @checked(old('requires_serial')) class="h-4 w-4 rounded border-gray-300 text-purple-700 focus:ring-purple-500">
-                                    <span>
-                                        <span class="block font-semibold">Track serial numbers</span>
-                                        <span class="block text-xs text-gray-500">Require a serial number for each unit.</span>
-                                    </span>
-                                </label>
-                                <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-purple-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">
+                                <div class="inline-flex items-center gap-3 text-sm text-green-700">
+                                    <span class="font-bold">Serial tracking enabled</span>
+                                    <span class="text-xs text-gray-500">Every received unit requires a serial number.</span>
+                                </div>
+                                <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-green-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
                                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.75 3.5a.75.75 0 0 0-1.5 0v5.75H3.5a.75.75 0 0 0 0 1.5h5.75v5.75a.75.75 0 0 0 1.5 0v-5.75h5.75a.75.75 0 0 0 0-1.5h-5.75V3.5Z" clip-rule="evenodd"/></svg>
                                     Add product
                                 </button>
@@ -193,15 +190,15 @@
                             <h3 class="text-sm font-bold text-gray-900">Categories</h3>
                             <p class="mt-1 text-xs text-gray-500">Rename, add, or reorder the categories used in your catalog.</p>
                         </div>
-                        <span class="w-fit rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-800">{{ $categoryRecords->count() }} categories</span>
+                        <span class="w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">{{ $categoryRecords->count() }} categories</span>
                     </div>
 
                     <form method="POST" action="{{ route('inventory.categories.store') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
                         @csrf
                         <label for="new-category-name" class="min-w-0 flex-1 text-xs font-semibold text-gray-700">Add category
-                            <input id="new-category-name" type="text" name="name" value="{{ old('name') }}" placeholder="For example: Graphics cards" required class="mt-1.5 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                            <input id="new-category-name" type="text" name="name" value="{{ old('name') }}" placeholder="For example: Graphics cards" required class="mt-1.5 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                         </label>
-                        <button type="submit" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-purple-200 bg-purple-50 px-4 text-sm font-semibold text-purple-800 transition hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">Add category</button>
+                        <button type="submit" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-green-200 bg-green-50 px-4 text-sm font-semibold text-green-800 transition hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Add category</button>
                     </form>
 
                     @if ($categoryRecords->isNotEmpty())
@@ -219,8 +216,8 @@
                                         <form method="POST" action="{{ route('inventory.categories.update', $category->id) }}" class="flex min-w-0 flex-1 items-center gap-2">
                                             @csrf
                                             @method('PATCH')
-                                            <input type="text" name="name" value="{{ $category->name }}" aria-label="Editable category name for {{ $category->name }}" required class="min-w-0 flex-1 rounded-lg border-gray-300 bg-white px-2.5 py-2 text-sm focus:border-purple-500 focus:ring-purple-500">
-                                            <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-bold text-purple-800 transition hover:bg-purple-100" aria-label="Save {{ $category->name }} category">Save</button>
+                                            <input type="text" name="name" value="{{ $category->name }}" aria-label="Editable category name for {{ $category->name }}" required class="min-w-0 flex-1 rounded-lg border-gray-300 bg-white px-2.5 py-2 text-sm focus:border-green-500 focus:ring-green-500">
+                                            <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-bold text-green-800 transition hover:bg-green-100" aria-label="Save {{ $category->name }} category">Save</button>
                                         </form>
                                         <form method="POST" action="{{ route('inventory.categories.destroy', $category->id) }}" onsubmit="return confirm(@js('Delete the '.$category->name.' category?'))">
                                             @csrf
@@ -254,11 +251,11 @@
                             Search products
                             <span class="relative mt-1.5 block">
                                 <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 3a5.5 5.5 0 1 0 3.45 9.78l3.64 3.64a.75.75 0 1 0 1.06-1.06l-3.64-3.64A5.5 5.5 0 0 0 8.5 3ZM4.5 8.5a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z" clip-rule="evenodd"/></svg>
-                                <input type="search" name="search" value="{{ $search }}" placeholder="Name, SKU, type, category" class="block w-full rounded-lg border-gray-300 pl-9 text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                <input type="search" name="search" value="{{ $search }}" placeholder="Name, SKU, type, category" class="block w-full rounded-lg border-gray-300 pl-9 text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                             </span>
                         </label>
                         <label class="text-xs font-semibold text-gray-700">Category
-                            <select name="category" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                            <select name="category" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                 <option value="all">All categories</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category }}" @selected($selectedCategory === $category)>{{ $category }}</option>
@@ -266,7 +263,7 @@
                             </select>
                         </label>
                         <label class="text-xs font-semibold text-gray-700">Sort by stock
-                            <select name="stock_sort" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                            <select name="stock_sort" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                 <option value="name" @selected($stockSort === 'name')>Default order</option>
                                 <option value="ascending" @selected($stockSort === 'ascending')>Lowest stock first</option>
                                 <option value="descending" @selected($stockSort === 'descending')>Highest stock first</option>
@@ -274,8 +271,8 @@
                             <span class="mt-1 block text-[11px] font-normal text-gray-500">Low-stock products are prioritized.</span>
                         </label>
                         <div class="flex items-end gap-2">
-                            <button type="submit" class="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white transition hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 xl:flex-none">Apply filters</button>
-                            <a href="{{ route('inventory.index') }}" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">Clear</a>
+                            <button type="submit" class="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white transition hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 xl:flex-none">Apply filters</button>
+                            <a href="{{ route('inventory.index') }}" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Clear</a>
                         </div>
                     </form>
                 </div>
@@ -347,7 +344,7 @@
                                         </td>
                                         <td class="px-4 py-3.5 capitalize text-gray-600">{{ str_replace('_', ' ', $product->stock_location) }}</td>
                                         <td class="px-5 py-3.5 text-right">
-                                            <a href="{{ route('inventory.products.edit', $product) }}" class="inline-flex min-h-9 items-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2">Edit item</a>
+                                            <a href="{{ route('inventory.products.edit', $product) }}" class="inline-flex min-h-9 items-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Edit item</a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -390,7 +387,7 @@
                 }
 
                 draggedCategory = row;
-                row.classList.add('opacity-50', 'border-purple-500');
+                row.classList.add('opacity-50', 'border-green-500');
                 event.dataTransfer.effectAllowed = 'move';
             });
 
@@ -406,7 +403,7 @@
             });
 
             categoryList.addEventListener('dragend', () => {
-                draggedCategory?.classList.remove('opacity-50', 'border-purple-500');
+                draggedCategory?.classList.remove('opacity-50', 'border-green-500');
                 draggedCategory = null;
             });
 

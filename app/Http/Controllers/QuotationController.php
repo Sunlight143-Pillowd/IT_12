@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
+use App\Models\PcBuild;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
@@ -25,6 +27,38 @@ class QuotationController extends Controller
         $quotation->load('items');
 
         return view('quotation-show', compact('quotation'));
+    }
+
+    public function builds(Quotation $quotation): View
+    {
+        $contact = trim((string) $quotation->customer_contact);
+        $customerEmail = filter_var($contact, FILTER_VALIDATE_EMAIL)
+            ? strtolower($contact)
+            : null;
+
+        if ($customerEmail === null && $contact !== '') {
+            $customerEmail = Customer::query()
+                ->whereRaw('LOWER(phone) = ?', [strtolower($contact)])
+                ->value('email');
+            $customerEmail = $customerEmail !== null ? strtolower(trim($customerEmail)) : null;
+        }
+
+        $buildsQuery = PcBuild::query()
+            ->with('items.product')
+            ->latest();
+
+        if ($customerEmail !== null) {
+            $buildsQuery->where(function ($query) use ($customerEmail): void {
+                $query->whereRaw('LOWER(customer_email) = ?', [$customerEmail])
+                    ->orWhereHas('user', fn ($userQuery) => $userQuery->whereRaw('LOWER(email) = ?', [$customerEmail]));
+            });
+        } else {
+            $buildsQuery->whereRaw('LOWER(customer_name) = ?', [strtolower($quotation->customer_name)]);
+        }
+
+        $builds = $buildsQuery->get();
+
+        return view('quotation-builds', compact('quotation', 'builds'));
     }
 
     public function store(Request $request): RedirectResponse

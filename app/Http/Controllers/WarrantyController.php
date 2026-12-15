@@ -15,23 +15,53 @@ class WarrantyController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = trim($request->string('q')->toString());
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', Rule::in([
+                'Ready to Ship',
+                'Gaming',
+                'Thin & Light',
+                'Performance',
+                'Peripherals',
+                'Displays',
+                'CPU',
+                'Motherboard',
+            ])],
+            'serial_number' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim((string) ($filters['q'] ?? ''));
+        $category = isset($filters['category']) ? trim((string) $filters['category']) : '';
+        $serialNumber = trim((string) ($filters['serial_number'] ?? ''));
+        $hasSearch = $search !== '' || $request->has('category') || $serialNumber !== '';
         $units = collect();
 
-        if ($search !== '') {
-            $units = ProductUnit::query()
+        if ($hasSearch) {
+            $unitsQuery = ProductUnit::query()
                 ->with(['product', 'stockInItem.stockIn.supplier', 'saleItem.sale.customer'])
-                ->where(function ($query) use ($search): void {
-                    $query->where('serial_number', $search)
-                        ->orWhere('lot_code', $search)
-                        ->orWhereHas('product', function ($productQuery) use ($search): void {
-                            $productQuery->where('sku', $search)
-                                ->orWhere('name', 'like', '%'.$search.'%');
-                        });
+                ->when($search !== '', function ($query) use ($search): void {
+                    $query->where(function ($searchQuery) use ($search): void {
+                        $searchQuery->where('serial_number', $search)
+                            ->orWhere('lot_code', $search)
+                            ->orWhereHas('product', function ($productQuery) use ($search): void {
+                                $productQuery->where('sku', $search)
+                                    ->orWhere('name', 'like', '%'.$search.'%');
+                            });
+                    });
                 })
+                ->when($category !== '', function ($query) use ($category): void {
+                    $categoryNames = $category === 'Motherboard'
+                        ? ['Motherboard', 'Mother Board']
+                        : [$category];
+
+                    $query->whereHas('product', function ($productQuery) use ($categoryNames): void {
+                        $productQuery->whereIn('category', $categoryNames);
+                    });
+                })
+                ->when($serialNumber !== '', fn ($query) => $query->where('serial_number', 'like', '%'.$serialNumber.'%'))
                 ->latest()
-                ->limit(100)
-                ->get();
+                ->limit(100);
+
+            $units = $unitsQuery->get();
         }
 
         $serviceCases = ServiceCase::query()
@@ -40,8 +70,18 @@ class WarrantyController extends Controller
             ->limit(50)
             ->get();
         $customers = Customer::query()->orderBy('name')->get();
+        $categoryOptions = [
+            'Ready to Ship',
+            'Gaming',
+            'Thin & Light',
+            'Performance',
+            'Peripherals',
+            'Displays',
+            'CPU',
+            'Motherboard',
+        ];
 
-        return view('warranty', compact('search', 'units', 'serviceCases', 'customers'));
+        return view('warranty', compact('search', 'category', 'categoryOptions', 'serialNumber', 'hasSearch', 'units', 'serviceCases', 'customers'));
     }
 
     public function storeCase(Request $request): RedirectResponse

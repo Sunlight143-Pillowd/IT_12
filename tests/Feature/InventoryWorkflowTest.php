@@ -17,6 +17,30 @@ class InventoryWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_new_products_have_serial_tracking_enabled(): void
+    {
+        $user = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+
+        $this->actingAs($user)
+            ->post(route('inventory.store'), [
+                'name' => 'Serialized Product',
+                'sku' => 'SER-001',
+                'type' => 'accessory',
+                'category' => 'Accessories',
+                'price' => 1000,
+                'stock_location' => 'store',
+                'low_stock_threshold' => 1,
+                'requires_serial' => '0',
+            ])
+            ->assertRedirect(route('inventory.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('products', [
+            'sku' => 'SER-001',
+            'requires_serial' => true,
+        ]);
+    }
+
     public function test_inventory_categories_use_editable_text_fields_and_save_custom_names(): void
     {
         $user = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);

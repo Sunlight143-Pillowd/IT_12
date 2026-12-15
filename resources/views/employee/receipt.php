@@ -1,5 +1,5 @@
 <?php
-require_once dirname(__DIR__, 3) . '/legacy/legacy_auth.php';
+require_once dirname(__DIR__, 3).'/legacy/legacy_auth.php';
 requireEmployee();
 
 $saleId = (int) ($_GET['sale_id'] ?? 0);
@@ -8,7 +8,7 @@ $stmt = $pdo->prepare('SELECT s.*, u.name AS employee_name FROM sales s JOIN use
 $stmt->execute([$saleId]);
 $sale = $stmt->fetch();
 
-if (!$sale) {
+if (! $sale) {
     http_response_code(404);
     exit('Sale not found.');
 }
@@ -34,15 +34,15 @@ $items = $itemsStmt->fetchAll();
 <body class="bg-gray-100 text-gray-900 py-10">
 
     <div class="no-print max-w-md mx-auto mb-4 flex items-center justify-between">
-        <a href="pos.php" class="text-sm text-purple-600 hover:text-purple-800">← New Sale</a>
-        <button onclick="window.print()" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-4 py-2 rounded">
+        <a href="pos.php" class="text-sm text-green-600 hover:text-green-800">← New Sale</a>
+        <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded">
             Print Receipt
         </button>
     </div>
 
     <div class="max-w-md mx-auto bg-white border border-gray-200 rounded p-6">
         <div class="text-center mb-6">
-            <p class="text-lg font-black text-purple-600">DAVAO BOSS COMPUTER</p>
+            <p class="text-lg font-black text-green-600">DAVAO BOSS COMPUTER</p>
             <p class="text-xs text-gray-500">Official Receipt</p>
         </div>
 
@@ -50,9 +50,9 @@ $items = $itemsStmt->fetchAll();
             <p>Receipt #: <?= $sale['id'] ?></p>
             <p>Date: <?= date('M j, Y g:i A', strtotime($sale['created_at'])) ?></p>
             <p>Served by: <?= htmlspecialchars($sale['employee_name'], ENT_QUOTES, 'UTF-8') ?></p>
-            <?php if ($sale['customer_name']): ?>
+            <?php if ($sale['customer_name']) { ?>
                 <p>Customer: <?= htmlspecialchars($sale['customer_name'], ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endif; ?>
+            <?php } ?>
         </div>
 
         <table class="w-full text-sm border-t border-b border-gray-200 py-2 mb-4">
@@ -64,7 +64,7 @@ $items = $itemsStmt->fetchAll();
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($items as $item): ?>
+                <?php foreach ($items as $item) { ?>
                     <tr>
                         <td class="py-1.5">
                             <?= htmlspecialchars($item['product_name'], ENT_QUOTES, 'UTF-8') ?>
@@ -73,7 +73,7 @@ $items = $itemsStmt->fetchAll();
                         <td class="py-1.5 text-center"><?= (int) $item['quantity'] ?></td>
                         <td class="py-1.5 text-right">₱<?= number_format($item['subtotal'], 2) ?></td>
                     </tr>
-                <?php endforeach; ?>
+                <?php } ?>
             </tbody>
         </table>
 

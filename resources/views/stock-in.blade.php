@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800 leading-tight">Stock In from Delivery</h2>
-            <a href="{{ route('inventory.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600 hover:text-purple-700">Back to Inventory</a>
+            <a href="{{ route('inventory.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">Back to Inventory</a>
         </div>
     </x-slot>
 
@@ -62,7 +62,7 @@
                     <div>
                         <div class="mb-3 flex items-center justify-between gap-3">
                             <h4 class="font-bold text-gray-900">Delivered items</h4>
-                            <button id="add-delivery-item" type="button" class="rounded border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Add item</button>
+                            <button id="add-delivery-item" type="button" class="rounded border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Add item</button>
                         </div>
                         <div id="delivery-items" class="space-y-3">
                             <div class="delivery-item grid gap-3 rounded border border-gray-200 bg-gray-50 p-3 md:grid-cols-2 xl:grid-cols-5">
@@ -103,7 +103,7 @@
                         <textarea name="notes" rows="2" class="mt-1 w-full rounded border border-gray-300 px-3 py-2 font-normal"></textarea>
                     </label>
                     <div class="flex justify-end">
-                        <button type="submit" class="rounded bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700">Record delivery</button>
+                        <button type="submit" class="rounded bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700">Record delivery</button>
                     </div>
                 </form>
 
@@ -166,16 +166,16 @@
                                     <td class="px-4 py-3 font-semibold">₱{{ number_format($invoiceVat['total'], 2) }}<span class="mt-1 block text-xs font-normal text-gray-500">VAT included: ₱{{ number_format($invoiceVat['vat'], 2) }}</span></td>
                                     <td class="px-4 py-3">
                                         @if ($stockIn->delivery_document_path)
-                                            <a class="font-semibold text-purple-700 hover:underline" href="{{ asset('storage/'.$stockIn->delivery_document_path) }}" target="_blank" rel="noopener">Document</a>
+                                            <a class="font-semibold text-green-700 hover:underline" href="{{ asset('storage/'.$stockIn->delivery_document_path) }}" target="_blank" rel="noopener">Document</a>
                                         @endif
                                         @foreach (['before_photo_path' => 'Before photo', 'after_photo_path' => 'After photo'] as $field => $label)
                                             @if ($stockIn->{$field})
-                                                <a class="ml-2 font-semibold text-purple-700 hover:underline" href="{{ asset('storage/'.$stockIn->{$field}) }}" target="_blank" rel="noopener">{{ $label }}</a>
+                                                <a class="ml-2 font-semibold text-green-700 hover:underline" href="{{ asset('storage/'.$stockIn->{$field}) }}" target="_blank" rel="noopener">{{ $label }}</a>
                                             @endif
                                         @endforeach
                                     </td>
                                     <td class="px-4 py-3">
-                                        <a href="{{ route('stock-in.edit', $stockIn) }}" class="rounded border border-purple-200 px-3 py-1.5 text-xs font-semibold text-purple-700 hover:bg-purple-50">Edit</a>
+                                        <a href="{{ route('stock-in.edit', $stockIn) }}" class="rounded border border-green-200 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50">Edit</a>
                                     </td>
                                 </tr>
                             @empty

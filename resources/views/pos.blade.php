@@ -5,7 +5,7 @@
                 {{ __('POS Transactions') }}
             </h2>
 
-            <a href="{{ route('dashboard') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-600 hover:text-purple-600">
+            <a href="{{ route('dashboard') }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-green-600 hover:text-green-600">
                 {{ __('Back to Dashboard') }}
             </a>
         </div>
@@ -53,7 +53,7 @@
                         <div id="pos-product-grid" class="grid max-h-[34rem] gap-3 overflow-y-auto sm:grid-cols-2">
                             @forelse ($products as $product)
                                 <button type="button"
-                                    class="pos-product rounded-lg border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-purple-600 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    class="pos-product rounded-lg border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-green-600 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500"
                                     data-product-id="{{ $product->id }}"
                                     data-name="{{ $product->name }}"
                                     data-sku="{{ $product->sku }}"
@@ -65,7 +65,7 @@
                                     <span class="block font-bold text-gray-900">{{ $product->name }}</span>
                                     <span class="mt-1 block font-mono text-xs text-gray-500">SKU {{ $product->sku }}</span>
                                     <span class="mt-2 flex justify-between gap-2 text-sm">
-                                        <strong class="text-purple-700">₱{{ number_format($product->price, 2) }}</strong>
+                                        <strong class="text-green-700">₱{{ number_format($product->price, 2) }}</strong>
                                         <span class="{{ $product->availableStock() > 0 ? 'text-gray-600' : 'font-semibold text-red-700' }}">Stock {{ $product->availableStock() }}</span>
                                     </span>
                                 </button>
@@ -113,7 +113,7 @@
                             </div>
                             <input name="payment_reference" maxlength="150" placeholder="Payment reference (optional)" class="w-full rounded border-gray-300 text-sm">
                         </div>
-                        <button type="submit" class="w-full rounded bg-purple-700 px-4 py-3 text-sm font-bold text-white hover:bg-purple-800">Complete sale & open receipt</button>
+                        <button type="submit" class="w-full rounded bg-green-700 px-4 py-3 text-sm font-bold text-white hover:bg-green-800">Complete sale & open receipt</button>
                     </form>
                 </div>
             </section>
@@ -126,7 +126,7 @@
                     </div>
 
                     <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="POS record type">
-                        <button type="button" class="history-tab rounded border border-purple-600 bg-purple-600 px-3 py-2 text-sm font-semibold text-white" data-history-tab="receipts" aria-pressed="true">
+                        <button type="button" class="history-tab rounded border border-green-600 bg-green-600 px-3 py-2 text-sm font-semibold text-white" data-history-tab="receipts" aria-pressed="true">
                             Receipts ({{ $recentSales->count() }})
                         </button>
                         <button type="button" class="history-tab rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700" data-history-tab="builds" aria-pressed="false">
@@ -138,21 +138,21 @@
                     </div>
 
                     <label for="history-search" class="sr-only">Search receipts, builds, and supplier invoices</label>
-                    <input id="history-search" type="search" placeholder="Search receipts, builds, invoices, suppliers, products..." autocomplete="off" class="mb-4 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-purple-600 focus:ring-purple-600">
+                    <input id="history-search" type="search" placeholder="Search receipts, builds, invoices, suppliers, products..." autocomplete="off" class="mb-4 w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-green-600 focus:ring-green-600">
 
                     <div id="receipt-list" class="history-panel grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-history-panel="receipts">
                         @forelse ($recentSales as $sale)
                             <button type="button"
-                                    class="order-card rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-purple-600 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    class="order-card rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-green-600 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500"
                                     data-detail-template="receipt-detail-{{ $sale->id }}"
                                     data-record-type="Receipt"
                                     aria-pressed="false">
                                 <span class="block truncate text-sm font-bold text-gray-900">Receipt #{{ $sale->id }}</span>
                                 <span class="mt-1 block truncate text-xs text-gray-600">{{ $sale->customer_name ?: 'Customer not recorded' }}</span>
                                 @if ($sale->store_order_id)
-                                    <span class="mt-1 block text-[11px] font-semibold text-purple-700">Customer order #{{ $sale->store_order_id }}</span>
+                                    <span class="mt-1 block text-[11px] font-semibold text-green-700">Customer order #{{ $sale->store_order_id }}</span>
                                 @endif
-                                <span class="mt-2 block text-sm font-bold text-purple-600">₱{{ number_format($sale->total_amount, 2) }}</span>
+                                <span class="mt-2 block text-sm font-bold text-green-600">₱{{ number_format($sale->total_amount, 2) }}</span>
                                 <span class="mt-1 block text-[11px] text-gray-500">Includes 12% Philippine VAT</span>
                                 <span class="mt-1 block text-[11px] text-gray-500">{{ $sale->items->count() }} item(s) · {{ $sale->created_at->format('M j, Y') }}</span>
                             </button>
@@ -164,13 +164,13 @@
                     <div id="build-list" class="history-panel grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-history-panel="builds" hidden>
                         @forelse ($recentBuilds as $build)
                             <button type="button"
-                                    class="order-card rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-purple-600 hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    class="order-card rounded border border-gray-200 bg-gray-50 p-3 text-left transition hover:border-green-600 hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500"
                                     data-detail-template="build-detail-{{ $build->id }}"
                                     data-record-type="{{ $build->user_id !== null && $build->stock_deducted_at !== null ? 'Customer PC Build Receipt' : 'Computer Build' }}"
                                     aria-pressed="false">
                                 <span class="block truncate text-sm font-bold text-gray-900">{{ $build->build_number }}</span>
                                 <span class="mt-1 block truncate text-xs text-gray-600">{{ $build->customer_name ?: 'Customer not recorded' }}</span>
-                                <span class="mt-2 block text-sm font-bold text-purple-600">₱{{ number_format($build->total_cost, 2) }}</span>
+                                <span class="mt-2 block text-sm font-bold text-green-600">₱{{ number_format($build->total_cost, 2) }}</span>
                                 @if ($build->estimated_cost !== null)
                                     <span class="mt-1 block text-[11px] text-gray-500">Estimate includes 12% Philippine VAT</span>
                                 @else
@@ -228,7 +228,7 @@
                             <div class="border-b border-gray-200 pb-3">
                                 <p class="font-bold text-gray-900">Receipt #{{ $sale->id }}</p>
                                 @if ($sale->store_order_id)
-                                    <p class="mt-1 text-xs font-semibold text-purple-700">Customer order #{{ $sale->store_order_id }}</p>
+                                    <p class="mt-1 text-xs font-semibold text-green-700">Customer order #{{ $sale->store_order_id }}</p>
                                 @endif
                                 <p class="mt-1 text-sm text-gray-600">{{ $sale->customer_name ?: 'Customer not recorded' }}</p>
                                 <p class="mt-1 text-xs text-gray-500">{{ $sale->created_at->format('M j, Y g:i A') }}</p>
@@ -265,7 +265,7 @@
                                 <span>Total (VAT included)</span>
                                 <span>₱{{ number_format($saleVat['total'], 2) }}</span>
                             </div>
-                            <a href="{{ route('pos.receipt', $sale) }}" class="mt-4 inline-flex rounded border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600 hover:text-purple-700">Open printable receipt</a>
+                            <a href="{{ route('pos.receipt', $sale) }}" class="mt-4 inline-flex rounded border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">Open printable receipt</a>
                         </div>
                     </template>
                 @endforeach
@@ -347,7 +347,7 @@
                                 @endforeach
                             </div>
                             @if ($stockIn->delivery_document_path)
-                                <a class="mb-3 inline-block text-sm font-semibold text-purple-700 hover:underline" href="{{ asset('storage/'.$stockIn->delivery_document_path) }}" target="_blank" rel="noopener">Open supplier invoice document</a>
+                                <a class="mb-3 inline-block text-sm font-semibold text-green-700 hover:underline" href="{{ asset('storage/'.$stockIn->delivery_document_path) }}" target="_blank" rel="noopener">Open supplier invoice document</a>
                             @endif
                             <div class="space-y-2 border-t border-gray-200 py-3 text-sm">
                                 <p class="text-xs text-gray-500">Invoice prices include 12% Philippine VAT.</p>
@@ -497,9 +497,8 @@
                     if (item.requiresSerial) {
                         const serials = document.createElement('textarea');
                         serials.rows = 2;
-                        serials.required = true;
                         serials.maxLength = 100000;
-                        serials.placeholder = 'Enter one serial number per unit';
+                        serials.placeholder = 'Leave blank to assign random serial numbers';
                         serials.className = 'w-full rounded border-gray-300 text-xs';
                         serials.value = item.serialNumbers.join('\n');
                         serials.dataset.serialProduct = item.id;
@@ -656,8 +655,8 @@
                 orderCards.forEach((orderCard) => {
                     const selected = orderCard === card;
                     orderCard.setAttribute('aria-pressed', String(selected));
-                    orderCard.classList.toggle('border-purple-600', selected);
-                    orderCard.classList.toggle('bg-purple-50', selected);
+                    orderCard.classList.toggle('border-green-600', selected);
+                    orderCard.classList.toggle('bg-green-50', selected);
                 });
 
                 const detailTemplate = document.getElementById(card.dataset.detailTemplate);
@@ -678,8 +677,8 @@
                     historyTabs.forEach((historyTab) => {
                         const selected = historyTab === tab;
                         historyTab.setAttribute('aria-pressed', String(selected));
-                        historyTab.classList.toggle('border-purple-600', selected);
-                        historyTab.classList.toggle('bg-purple-600', selected);
+                        historyTab.classList.toggle('border-green-600', selected);
+                        historyTab.classList.toggle('bg-green-600', selected);
                         historyTab.classList.toggle('text-white', selected);
                         historyTab.classList.toggle('border-gray-300', !selected);
                         historyTab.classList.toggle('bg-white', !selected);

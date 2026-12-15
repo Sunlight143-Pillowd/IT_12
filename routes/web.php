@@ -66,6 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard/quotations', [QuotationController::class, 'index'])->middleware('permission:quotations.manage')->name('quotation.index');
     Route::get('/dashboard/quotations/{quotation}', [QuotationController::class, 'show'])->middleware('permission:quotations.manage')->name('quotation.show');
+    Route::get('/dashboard/quotations/{quotation}/builds', [QuotationController::class, 'builds'])->middleware('permission:quotations.manage')->name('quotation.builds');
     Route::post('/dashboard/quotations', [QuotationController::class, 'store'])->middleware('permission:quotations.manage')->name('quotation.store');
 
     Route::get('/dashboard/build-pc', [PcBuildController::class, 'index'])->middleware('permission:builds.manage')->name('buildpc.index');

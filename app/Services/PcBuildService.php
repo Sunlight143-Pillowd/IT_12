@@ -9,6 +9,7 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\StockReservation;
 use App\Models\User;
+use App\Support\SerialNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -109,7 +110,7 @@ class PcBuildService
         });
     }
 
-    public function updateCustomerBuildStatus(PcBuild $build, string $status): void
+    public function updateCustomerBuildStatus(PcBuild $build, string $status, ?User $employee = null): void
     {
         $transitions = [
             'pending' => ['accepted', 'cancelled'],
@@ -121,12 +122,12 @@ class PcBuildService
             'cancelled' => [],
         ];
 
-        DB::transaction(function () use ($build, $status, $transitions): void {
+        DB::transaction(function () use ($build, $status, $transitions, $employee): void {
             $lockedBuild = PcBuild::query()->whereKey($build->id)->lockForUpdate()->firstOrFail();
             abort_if($lockedBuild->user_id === null, 404);
             abort_unless(in_array($status, $transitions[$lockedBuild->status] ?? [], true), 409, 'This build cannot move to that status.');
 
-            $lockedBuild->load('items');
+            $lockedBuild->load('items.product', 'sale.items.units');
             $quantities = $lockedBuild->items->groupBy('product_id')->map(
                 fn ($items): int => (int) $items->sum('quantity')
             );
@@ -151,11 +152,71 @@ class PcBuildService
                     Product::query()->whereKey($productId)->decrement('stock_quantity', $quantity);
                 }
                 $lockedBuild->stock_deducted_at = now();
+
+                $sale = Sale::create([
+                    'employee_id' => $employee?->id,
+                    'pc_build_id' => $lockedBuild->id,
+                    'customer_name' => $lockedBuild->customer_name,
+                    'total_amount' => (float) ($lockedBuild->estimated_cost ?? $lockedBuild->total_cost),
+                ]);
+
+                foreach ($lockedBuild->items as $item) {
+                    $product = $products->get($item->product_id);
+                    $saleItem = $sale->items()->create([
+                        'product_id' => $product->id,
+                        'product_name' => $product->name,
+                        'unit_price' => $item->unit_price,
+                        'quantity' => $item->quantity,
+                        'subtotal' => $item->subtotal,
+                    ]);
+
+                    if ($product->requires_serial) {
+                        $units = ProductUnit::query()
+                            ->where('product_id', $product->id)
+                            ->where('status', 'in_stock')
+                            ->inRandomOrder()
+                            ->limit($item->quantity)
+                            ->lockForUpdate()
+                            ->get();
+
+                        while ($units->count() < $item->quantity) {
+                            $unit = ProductUnit::create([
+                                'stock_in_item_id' => null,
+                                'product_id' => $product->id,
+                                'serial_number' => SerialNumber::generate($product),
+                                'warranty_months' => $product->warranty_months,
+                                'status' => 'in_stock',
+                            ]);
+                            $units->push($unit);
+                        }
+
+                        foreach ($units as $unit) {
+                            $unit->update([
+                                'sale_item_id' => $saleItem->id,
+                                'status' => 'sold',
+                                'sold_at' => now(),
+                            ]);
+                        }
+                    }
+                }
             }
 
             if ($status === 'cancelled' && $lockedBuild->stock_deducted_at !== null) {
                 foreach ($quantities as $productId => $quantity) {
                     Product::query()->whereKey($productId)->increment('stock_quantity', $quantity);
+                }
+
+                if ($lockedBuild->sale) {
+                    foreach ($lockedBuild->sale->items as $saleItem) {
+                        foreach ($saleItem->units as $unit) {
+                            $unit->update([
+                                'sale_item_id' => null,
+                                'status' => 'in_stock',
+                                'sold_at' => null,
+                            ]);
+                        }
+                    }
+                    $lockedBuild->sale->delete();
                 }
                 $lockedBuild->stock_deducted_at = null;
             }
@@ -453,15 +514,20 @@ class PcBuildService
                     $units = ProductUnit::query()
                         ->where('product_id', $product->id)
                         ->where('status', 'in_stock')
-                        ->orderBy('id')
+                        ->inRandomOrder()
                         ->limit($item->quantity)
                         ->lockForUpdate()
                         ->get();
 
-                    if ($units->count() !== $item->quantity) {
-                        throw ValidationException::withMessages([
-                            'items' => ["Unable to sell {$product->name}: not enough serialized units are available."],
+                    while ($units->count() < $item->quantity) {
+                        $unit = ProductUnit::create([
+                            'stock_in_item_id' => null,
+                            'product_id' => $product->id,
+                            'serial_number' => SerialNumber::generate($product),
+                            'warranty_months' => $product->warranty_months,
+                            'status' => 'in_stock',
                         ]);
+                        $units->push($unit);
                     }
                 }
 

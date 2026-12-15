@@ -36,11 +36,11 @@
                         <div class="mb-5 grid gap-4 md:grid-cols-2">
                             <div>
                                 <label for="customer_name" class="mb-2 block text-sm font-bold text-gray-800">Your name</label>
-                                <input id="customer_name" name="customer_name" type="text" value="{{ old('customer_name', $pendingBuild['customer_name'] ?? auth()->user()?->name ?? '') }}" required maxlength="150" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500" placeholder="John Doe">
+                                <input id="customer_name" name="customer_name" type="text" value="{{ old('customer_name', $pendingBuild['customer_name'] ?? auth()->user()?->name ?? '') }}" required maxlength="150" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500" placeholder="John Doe">
                             </div>
                             <div>
                                 <label for="customer_email" class="mb-2 block text-sm font-bold text-gray-800">Email address <span class="font-normal text-gray-400">(optional)</span></label>
-                                <input id="customer_email" name="customer_email" type="email" value="{{ old('customer_email', $pendingBuild['customer_email'] ?? auth()->user()?->email ?? '') }}" maxlength="150" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500" placeholder="you@example.com">
+                                <input id="customer_email" name="customer_email" type="email" value="{{ old('customer_email', $pendingBuild['customer_email'] ?? auth()->user()?->email ?? '') }}" maxlength="150" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500" placeholder="you@example.com">
                             </div>
                         </div>
                         <div class="mb-5">
@@ -51,7 +51,7 @@
                             @foreach ($componentGroups as $type => $label)
                                 <div>
                                     <label for="component-{{ $type }}" class="mb-2 block text-sm font-bold text-gray-800">{{ $label }}</label>
-                                    <select id="component-{{ $type }}" name="components[{{ $type }}]" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm transition focus:border-purple-500 focus:ring-purple-500">
+                                    <select id="component-{{ $type }}" name="components[{{ $type }}]" class="w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm transition focus:border-green-500 focus:ring-green-500">
                                         <option value="">Select {{ $label }} (optional)</option>
                                         @foreach ($groupedProducts[$type] ?? [] as $product)
                                             <option value="{{ $product->id }}" data-name="{{ $product->name }}" data-price="{{ $product->price }}" @selected((string) old('components.'.$type, $pendingBuild['components'][$type] ?? '') === (string) $product->id)>
@@ -62,14 +62,14 @@
                                 </div>
                             @endforeach
                         </div>
-                        <section id="customer-build-receipt" aria-live="polite" class="mt-5 rounded-xl border border-purple-200 bg-purple-50 p-4">
+                        <section id="customer-build-receipt" aria-live="polite" class="mt-5 rounded-xl border border-green-200 bg-green-50 p-4">
                             <div class="mb-3">
-                                <h3 class="text-base font-black text-purple-900">Estimated receipt</h3>
-                                <p class="mt-1 text-xs text-purple-800">Catalog prices include 12% Philippine VAT. Final quote will be confirmed by our team.</p>
+                                <h3 class="text-base font-black text-green-900">Estimated receipt</h3>
+                                <p class="mt-1 text-xs text-green-800">Catalog prices include 12% Philippine VAT. Final quote will be confirmed by our team.</p>
                             </div>
-                            <div class="overflow-x-auto rounded-lg border border-purple-100 bg-white">
+                            <div class="overflow-x-auto rounded-lg border border-green-100 bg-white">
                                 <table class="min-w-full text-left text-sm">
-                                    <thead class="bg-purple-50 text-xs uppercase tracking-wide text-purple-800">
+                                    <thead class="bg-green-50 text-xs uppercase tracking-wide text-green-800">
                                         <tr><th class="px-3 py-2">Component</th><th class="px-3 py-2 text-right">Amount</th></tr>
                                     </thead>
                                     <tbody id="customer-build-receipt-items">
@@ -86,7 +86,7 @@
                                     <dt>VAT (12%, included)</dt>
                                     <dd id="customer-build-vat" class="font-semibold">₱0.00</dd>
                                 </div>
-                                <div class="flex justify-between gap-4 border-t border-purple-200 pt-2 font-black text-purple-900">
+                                <div class="flex justify-between gap-4 border-t border-green-200 pt-2 font-black text-green-900">
                                     <dt>Estimated total (VAT included)</dt>
                                     <dd id="customer-build-total">₱0.00</dd>
                                 </div>
@@ -94,14 +94,14 @@
                         </section>
                         <label for="build-notes" class="mt-5 block text-sm font-bold text-gray-800">
                             Additional notes <span class="font-normal text-gray-400">(optional)</span>
-                            <textarea id="build-notes" name="notes" rows="3" maxlength="2000" placeholder="Budget, intended use, or other preferences" class="mt-2 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">{{ old('notes', $pendingBuild['notes'] ?? '') }}</textarea>
+                            <textarea id="build-notes" name="notes" rows="3" maxlength="2000" placeholder="Budget, intended use, or other preferences" class="mt-2 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">{{ old('notes', $pendingBuild['notes'] ?? '') }}</textarea>
                         </label>
                         <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                             <button type="submit" class="store-button store-button-dark">Submit build request</button>
                             <p class="text-xs text-gray-500">
                                 Estimated price uses the selected catalog parts. Additional notes are not included; our team will confirm the final quote.
                                 @guest
-                                    <span class="font-semibold text-purple-700">You’ll be asked to sign in before submitting.</span>
+                                    <span class="font-semibold text-green-700">You’ll be asked to sign in before submitting.</span>
                                 @endguest
                             </p>
                         </div>
@@ -114,7 +114,7 @@
                 <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 class="text-xl font-black text-gray-900">PC builds</h2>
-                        <span class="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-800">{{ $builds->count() }} build(s)</span>
+                        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">{{ $builds->count() }} build(s)</span>
                     </div>
                     @forelse ($builds as $build)
                         <article class="mb-4 rounded-xl border border-gray-200 p-4 last:mb-0">
@@ -141,9 +141,16 @@
                                 <span class="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-800">{{ ucfirst($build->status) }}</span>
                             </div>
                             <div class="mt-4 flex flex-wrap gap-2">
-                                <a href="{{ route('buildpc.show', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-purple-600 hover:text-purple-700">View</a>
-                                <a href="{{ route('buildpc.print', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-purple-600 hover:text-purple-700">Print</a>
-                                <a href="{{ route('buildpc.customer.edit', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-purple-600 hover:text-purple-700">Edit</a>
+                                @if ($build->sale)
+                                    @foreach ($build->sale->items as $saleItem)
+                                        @foreach ($saleItem->units as $unit)
+                                            <span class="rounded border border-green-200 bg-green-50 px-2 py-1 font-mono text-xs text-green-800">{{ $saleItem->product_name }} · {{ $unit->serial_number ?: 'Serial not recorded' }}</span>
+                                        @endforeach
+                                    @endforeach
+                                @endif
+                                <a href="{{ route('buildpc.show', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-green-600 hover:text-green-700">View</a>
+                                <a href="{{ route('buildpc.print', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-green-600 hover:text-green-700">Print</a>
+                                <a href="{{ route('buildpc.customer.edit', $build) }}" class="inline-flex items-center justify-center rounded border border-gray-300 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-700 transition hover:border-green-600 hover:text-green-700">Edit</a>
                                 <form action="{{ route('buildpc.customer.destroy', $build) }}" method="POST" onsubmit="return confirm('Delete this build?');" class="inline-block">
                                     @csrf
                                     @method('DELETE')

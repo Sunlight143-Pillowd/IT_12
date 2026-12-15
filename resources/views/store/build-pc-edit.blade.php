@@ -4,7 +4,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between gap-4">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-purple-700">Custom configuration</p>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-green-700">Custom configuration</p>
                 <h1 class="store-page-title">Edit your build</h1>
             </div>
             <a href="{{ route('buildpc.customer') }}" class="store-text-link"><x-store.icon name="arrow-left" /> Back to build page</a>
@@ -27,7 +27,7 @@
                         @foreach ($componentGroups as $type => $label)
                             <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
                                 <label for="component-{{ $type }}" class="mb-2 block text-sm font-bold text-gray-800">{{ $label }}</label>
-                                <select id="component-{{ $type }}" name="items[{{ $type }}][product_id]" data-key="{{ $type }}" class="component-select w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-purple-500 focus:ring-purple-500">
+                                <select id="component-{{ $type }}" name="items[{{ $type }}][product_id]" data-key="{{ $type }}" class="component-select w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
                                     <option value="">Remove / keep empty</option>
                                     @foreach ($groupedProducts[$type] ?? [] as $product)
                                         <option value="{{ $product->id }}" data-name="{{ $product->name }}" data-price="{{ $product->price }}" data-available="{{ $product->available_for_build }}" {{ ($selectedProducts[$type] ?? null) == $product->id ? 'selected' : '' }}>
@@ -66,12 +66,12 @@
                         </table>
                     </div>
 
-                    <div class="mt-4 flex items-center justify-between rounded-xl bg-purple-50 px-4 py-4">
+                    <div class="mt-4 flex items-center justify-between rounded-xl bg-green-50 px-4 py-4">
                         <div>
-                            <span class="block text-sm font-bold uppercase tracking-wide text-purple-800">Estimated total (VAT included)</span>
-                            <span class="mt-1 block text-xs text-purple-700">Catalog prices include 12% Philippine VAT.</span>
+                            <span class="block text-sm font-bold uppercase tracking-wide text-green-800">Estimated total (VAT included)</span>
+                            <span class="mt-1 block text-xs text-green-700">Catalog prices include 12% Philippine VAT.</span>
                         </div>
-                        <span id="build-total" class="text-2xl font-black text-purple-800">₱0.00</span>
+                        <span id="build-total" class="text-2xl font-black text-green-800">₱0.00</span>
                     </div>
                     <dl class="mt-3 space-y-2 px-1 text-sm">
                         <div class="flex justify-between gap-4 text-gray-600"><dt>Amount before VAT</dt><dd id="build-net">₱0.00</dd></div>
@@ -116,7 +116,7 @@
                 row.className = 'border-t border-gray-100';
                 [option.dataset.name, available >= 1 ? `${available} available` : 'Out of stock', moneyFormatter.format(price)].forEach((value, index) => {
                     const cell = document.createElement('td');
-                    cell.className = `px-4 py-3 ${index === 2 ? 'text-right font-bold text-purple-800' : 'text-gray-700'}`;
+                    cell.className = `px-4 py-3 ${index === 2 ? 'text-right font-bold text-green-800' : 'text-gray-700'}`;
                     cell.textContent = value;
                     row.appendChild(cell);
                 });

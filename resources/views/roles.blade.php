@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Roles & Permissions</h2>
-            <a href="{{ route('employees.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Employees</a>
+            <a href="{{ route('employees.index') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Employees</a>
         </div>
     </x-slot>
 
@@ -27,12 +27,12 @@
                     <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($permissionOptions as $permission => $label)
                             <label class="flex items-center gap-2 text-sm text-gray-700">
-                                <input type="checkbox" name="permissions[]" value="{{ $permission }}" class="rounded border-gray-300 text-purple-700">
+                                <input type="checkbox" name="permissions[]" value="{{ $permission }}" class="rounded border-gray-300 text-green-700">
                                 {{ $label }}
                             </label>
                         @endforeach
                     </div>
-                    <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">Create role</button>
+                    <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Create role</button>
                 </form>
             </section>
 
@@ -51,12 +51,12 @@
                         <div class="grid gap-2 sm:grid-cols-2">
                             @foreach ($permissionOptions as $permission => $label)
                                 <label class="flex items-start gap-2 text-xs text-gray-700">
-                                    <input type="checkbox" name="permissions[]" value="{{ $permission }}" @checked(in_array($permission, $role->permissions ?? [], true)) class="mt-0.5 rounded border-gray-300 text-purple-700">
+                                    <input type="checkbox" name="permissions[]" value="{{ $permission }}" @checked(in_array($permission, $role->permissions ?? [], true)) class="mt-0.5 rounded border-gray-300 text-green-700">
                                     {{ $label }}
                                 </label>
                             @endforeach
                         </div>
-                        <button class="rounded border border-purple-200 bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-800 hover:bg-purple-100">Save permissions</button>
+                        <button class="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-100">Save permissions</button>
                     </form>
                 @endforeach
             </section>

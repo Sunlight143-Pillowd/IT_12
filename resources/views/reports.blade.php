@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-xl font-semibold text-gray-800">Business Reports</h2>
-            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-purple-600">Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:border-green-600">Back to Dashboard</a>
         </div>
     </x-slot>
 
@@ -23,7 +23,7 @@
                 <label class="grid gap-1 text-xs font-bold uppercase text-gray-500">Through
                     <input type="date" name="end" value="{{ $end }}" required class="rounded border-gray-300 text-sm font-normal normal-case">
                 </label>
-                <button class="rounded bg-purple-700 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-800">Generate reports</button>
+                <button class="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Generate reports</button>
             </form>
 
             <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

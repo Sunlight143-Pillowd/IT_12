@@ -12,6 +12,7 @@ class Sale extends Model
         'employee_id',
         'customer_id',
         'store_order_id',
+        'pc_build_id',
         'customer_name',
         'total_amount',
         'shipping_fee',
@@ -33,6 +34,11 @@ class Sale extends Model
     public function storeOrder(): BelongsTo
     {
         return $this->belongsTo(StoreOrder::class);
+    }
+
+    public function pcBuild(): BelongsTo
+    {
+        return $this->belongsTo(PcBuild::class);
     }
 
     public function customer(): BelongsTo

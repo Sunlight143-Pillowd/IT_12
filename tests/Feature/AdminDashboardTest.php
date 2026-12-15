@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\PcBuild;
 use App\Models\Product;
 use App\Models\Sale;
@@ -86,6 +87,34 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Pending dashboard order')
             ->assertSee('PC-DASHBOARD-REQUEST')
             ->assertSee('CPU: Custom processor');
+    }
+
+    public function test_customer_build_management_displays_registered_customer_phone_below_email(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+        $customer = User::factory()->create([
+            'name' => 'Percy',
+            'email' => 'email@gmail.com',
+        ]);
+        Customer::create([
+            'name' => 'Percy',
+            'email' => 'email@gmail.com',
+            'phone' => '0917-123-4567',
+            'loyalty_tier' => 'Regular',
+        ]);
+        PcBuild::create([
+            'build_number' => 'PC-PHONE-0001',
+            'customer_name' => 'Percy',
+            'customer_email' => 'email@gmail.com',
+            'user_id' => $customer->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('buildpc.index'))
+            ->assertOk()
+            ->assertSee('email@gmail.com')
+            ->assertSee('0917-123-4567');
     }
 
     public function test_dashboard_today_metrics_only_include_orders_and_sales_from_today(): void
