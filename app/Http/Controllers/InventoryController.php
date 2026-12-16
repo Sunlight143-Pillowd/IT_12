@@ -166,7 +166,7 @@ class InventoryController extends Controller
 
         $product->fill([
             'name' => $data['name'],
-            'sku' => $data['sku'] ?: $product->sku,
+            'sku' => ($data['sku'] ?? null) ?: $product->sku,
             'slug' => Str::slug($data['name']).'-'.$product->id,
             'type' => $data['type'],
             'category' => $data['category'],
