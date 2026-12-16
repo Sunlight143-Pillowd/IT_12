@@ -70,6 +70,7 @@
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="cart_json" id="quote-cart-json">
                         <input type="text" name="customer_name" placeholder="Customer name" required class="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                        <input type="text" name="customer_address" placeholder="Address" maxlength="255" value="<?php echo e(old('customer_address')); ?>" class="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm">
                         <input type="text" name="customer_contact" placeholder="Phone or email" class="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm">
                         <textarea name="notes" rows="3" placeholder="Notes (optional)" class="mb-4 w-full rounded border border-gray-300 px-3 py-2 text-sm"></textarea>
 
@@ -117,7 +118,12 @@
                                     <td class="px-4 py-3"><?php echo e($quotation->customer_contact ?? 'N/A'); ?></td>
                                     <td class="px-4 py-3 font-bold text-green-600">₱<?php echo e(number_format($quotationVat['total'], 2)); ?><span class="block text-xs font-normal text-gray-500">VAT included · ₱<?php echo e(number_format($quotationVat['vat'], 2)); ?></span></td>
                                     <td class="px-4 py-3"><?php echo e($quotation->items->count()); ?></td>
-                                    <td class="px-4 py-3"><a href="<?php echo e(route('quotation.show', $quotation)); ?>" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">View</a></td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-wrap gap-2">
+                                            <a href="<?php echo e(route('quotation.show', $quotation)); ?>" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-green-600 hover:text-green-700">View</a>
+                                            <a href="<?php echo e(route('quotation.builds', $quotation)); ?>" class="rounded border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 hover:border-green-600 hover:text-green-800">Build PC</a>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                                 <tr>

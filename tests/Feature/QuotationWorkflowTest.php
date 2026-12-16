@@ -21,6 +21,7 @@ class QuotationWorkflowTest extends TestCase
         $quotation = Quotation::create([
             'employee_id' => $user->id,
             'customer_name' => 'Quotation Customer',
+            'customer_address' => '123 Main Street, Davao City',
             'customer_contact' => '09170000000',
             'notes' => 'Explain the workstation configuration and price.',
             'total_amount' => 5000,
@@ -40,15 +41,37 @@ class QuotationWorkflowTest extends TestCase
         $index->assertSee(route('quotation.builds', $quotation), false);
         $index->assertSee('>Build PC</a>', false);
         $index->assertSee('VAT included');
+        $index->assertSee('name="customer_address"', false);
 
         $detail = $this->actingAs($user)->get(route('quotation.show', $quotation));
         $detail->assertOk();
         $detail->assertSee('Quotation Customer');
+        $detail->assertSee('123 Main Street, Davao City');
         $detail->assertSee('Explain the workstation configuration and price.');
         $detail->assertSee('Quotation Monitor');
         $detail->assertSee('₱5,000.00');
         $detail->assertSee('VAT (12%, included)');
         $detail->assertSee('₱535.71');
+    }
+
+    public function test_quotation_form_saves_the_customer_address(): void
+    {
+        $employee = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $product = Product::factory()->create(['price' => 2500, 'stock_quantity' => 10]);
+
+        $response = $this->actingAs($employee)->post(route('quotation.store'), [
+            'cart_json' => json_encode([
+                ['product_id' => $product->id, 'quantity' => 1],
+            ], JSON_THROW_ON_ERROR),
+            'customer_name' => 'Quotation Customer',
+            'customer_address' => '123 Main Street, Davao City',
+        ]);
+
+        $response->assertRedirect(route('quotation.index'));
+        $this->assertDatabaseHas('quotations', [
+            'customer_name' => 'Quotation Customer',
+            'customer_address' => '123 Main Street, Davao City',
+        ]);
     }
 
     public function test_quotation_builds_show_all_records_matching_the_customer_email(): void

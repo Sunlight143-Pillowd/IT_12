@@ -11,6 +11,7 @@ class Quotation extends Model
     protected $fillable = [
         'employee_id',
         'customer_name',
+        'customer_address',
         'customer_contact',
         'notes',
         'total_amount',

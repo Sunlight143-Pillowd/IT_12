@@ -500,6 +500,8 @@
     background: #edf0e9;
 }
 
+.store-staff-navigation-single { border-top: 0; }
+
 .store-staff-links {
     display: flex;
     flex-wrap: wrap;
@@ -514,6 +516,15 @@
     font-size: .78rem;
     font-weight: 650;
 }
+
+.store-staff-links .store-brand-link {
+    padding-block: 0;
+    color: var(--store-ink);
+    font-size: inherit;
+}
+
+.store-staff-links .store-brand-link:hover { color: var(--store-ink); }
+.store-staff-account { margin-left: auto; }
 
 .store-staff-links a:hover,
 .store-staff-links a[aria-current] { color: var(--store-accent); }
@@ -1144,4 +1155,58 @@
 
 @media (prefers-reduced-motion: reduce) {
     .home-department, .store-category-card { transition: none; }
+}
+
+@page quotation {
+    margin: 0;
+}
+
+@media print {
+    html,
+    body {
+        margin: 0 !important;
+        background: #fff !important;
+    }
+
+    .store-skip-link,
+    .store-header,
+    .app-page-heading,
+    .store-footer,
+    .store-chatbot {
+        display: none !important;
+    }
+
+    .app-shell {
+        display: block !important;
+        min-height: 0 !important;
+        background: #fff !important;
+    }
+
+    .quotation-print-page {
+        page: quotation;
+        padding: 0 !important;
+    }
+
+    .quotation-print-container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 2mm 3mm 8mm !important;
+    }
+
+    .quotation-print-document {
+        border: 0 !important;
+        border-top: 1px solid #e0e4dc !important;
+        border-radius: 0 !important;
+        padding: 6mm 7mm !important;
+        box-shadow: none !important;
+    }
+
+    .quotation-print-table {
+        overflow: visible !important;
+    }
+
+    .quotation-print-document tr {
+        break-inside: avoid;
+    }
 }

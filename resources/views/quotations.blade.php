@@ -59,6 +59,7 @@
                         @csrf
                         <input type="hidden" name="cart_json" id="quote-cart-json">
                         <input type="text" name="customer_name" placeholder="Customer name" required class="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm">
+                        <input type="text" name="customer_address" placeholder="Address" maxlength="255" value="{{ old('customer_address') }}" class="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm">
                         <input type="text" name="customer_contact" placeholder="Phone or email" class="mb-3 w-full rounded border border-gray-300 px-3 py-2 text-sm">
                         <textarea name="notes" rows="3" placeholder="Notes (optional)" class="mb-4 w-full rounded border border-gray-300 px-3 py-2 text-sm"></textarea>
 

@@ -13,13 +13,16 @@
         </div>
     </x-slot>
 
-    <div class="py-6">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm print:border-0 print:shadow-none">
+    <div class="quotation-print-page py-6">
+        <div class="quotation-print-container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <article class="quotation-print-document rounded-xl border border-gray-200 bg-white p-6 shadow-sm print:border-0 print:shadow-none">
                 <div class="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <p class="text-xs font-bold uppercase text-gray-500">Quotation #{{ $quotation->id }}</p>
                         <p class="mt-2 text-2xl font-bold text-gray-900">{{ $quotation->customer_name ?: 'Customer not recorded' }}</p>
+                        @if ($quotation->customer_address)
+                            <p class="mt-1 whitespace-pre-line text-sm text-gray-600">{{ $quotation->customer_address }}</p>
+                        @endif
                         <p class="mt-1 text-sm text-gray-600">{{ $quotation->customer_contact ?: 'No contact recorded' }}</p>
                     </div>
                     <div class="sm:text-right">
@@ -33,7 +36,7 @@
                     <p class="mt-2 whitespace-pre-line text-sm text-gray-800">{{ $quotation->notes ?: 'No purpose or notes were provided.' }}</p>
                 </section>
 
-                <div class="overflow-x-auto border-y border-gray-200">
+                <div class="quotation-print-table overflow-x-auto border-y border-gray-200">
                     <table class="min-w-full text-left text-sm">
                         <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                             <tr><th class="px-3 py-3">Item</th><th class="px-3 py-3">Unit Price</th><th class="px-3 py-3">Qty</th><th class="px-3 py-3 text-right">Subtotal</th></tr>

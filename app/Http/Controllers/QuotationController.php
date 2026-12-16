@@ -66,6 +66,7 @@ class QuotationController extends Controller
         $data = $request->validate([
             'cart_json' => ['required', 'string'],
             'customer_name' => ['required', 'string', 'max:150'],
+            'customer_address' => ['nullable', 'string', 'max:255'],
             'customer_contact' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
@@ -85,12 +86,13 @@ class QuotationController extends Controller
             $total += $product->price * ((int) ($item['quantity'] ?? 0));
         }
 
-        return DB::transaction(function () use ($request, $items, $total) {
+        return DB::transaction(function () use ($data, $items, $total) {
             $quotation = Quotation::create([
                 'employee_id' => auth()->id(),
-                'customer_name' => $request->input('customer_name'),
-                'customer_contact' => $request->input('customer_contact'),
-                'notes' => $request->input('notes'),
+                'customer_name' => $data['customer_name'],
+                'customer_address' => $data['customer_address'] ?? null,
+                'customer_contact' => $data['customer_contact'] ?? null,
+                'notes' => $data['notes'] ?? null,
                 'total_amount' => $total,
             ]);
 

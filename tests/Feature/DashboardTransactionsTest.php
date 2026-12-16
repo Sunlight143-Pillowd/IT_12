@@ -58,12 +58,9 @@ class DashboardTransactionsTest extends TestCase
         $pos->assertSee('id="history-no-results"', false);
         $pos->assertSee('detailTemplate?.content.textContent', false);
 
-        $receipt = $this->actingAs($customer)->get(route('pos.receipt', $sale));
-        $receipt->assertOk();
-        $receipt->assertSee('Dashboard Customer');
-        $receipt->assertSee('Dashboard Receipt CPU');
-        $receipt->assertSee('AM5 desktop processor, 6-core model.');
-        $receipt->assertSee('₱7,200.00');
+        $this->actingAs($customer)
+            ->get(route('pos.receipt', $sale))
+            ->assertForbidden();
     }
 
     public function test_pos_lists_supplier_invoices_and_charts_sales_and_accepted_customer_builds(): void

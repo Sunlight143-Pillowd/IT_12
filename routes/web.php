@@ -61,7 +61,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/dashboard/stock-in/{stockIn}', [StockInController::class, 'update'])->middleware('permission:stock_in.manage')->name('stock-in.update');
 
     Route::get('/dashboard/pos', [PosController::class, 'index'])->middleware('permission:sales.create')->name('pos.index');
-    Route::get('/dashboard/pos/receipts/{sale}', [PosController::class, 'receipt'])->name('pos.receipt');
+    Route::get('/dashboard/pos/receipts/{sale}', [PosController::class, 'receipt'])
+        ->middleware('permission:sales.create')
+        ->name('pos.receipt');
     Route::post('/dashboard/pos/checkout', [PosController::class, 'checkout'])->middleware('permission:sales.create')->name('pos.checkout');
 
     Route::get('/dashboard/quotations', [QuotationController::class, 'index'])->middleware('permission:quotations.manage')->name('quotation.index');

@@ -276,18 +276,19 @@ class AdminDashboardTest extends TestCase
         ]);
     }
 
-    public function test_admin_navigation_links_are_visible_in_the_navbar(): void
+    public function test_admin_navigation_links_are_visible_in_the_back_office_navbar(): void
     {
         $admin = User::factory()->create([
             'email' => 'admin@davaobosscomputer.com',
         ]);
 
         $content = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
-        $this->assertStringContainsString('aria-label="Primary navigation"', $content);
+        $this->assertStringNotContainsString('aria-label="Primary navigation"', $content);
+        $this->assertStringNotContainsString('class="store-utility"', $content);
         $this->assertStringNotContainsString('aria-label="Toggle navigation"', $content);
         $this->assertStringNotContainsString('app-responsive-navigation', $content);
 
-        $navigationStart = strpos($content, 'class="app-desktop-navigation');
+        $navigationStart = strpos($content, 'aria-label="Back office"');
         $navigationEnd = strpos($content, '</nav>', $navigationStart);
 
         $this->assertNotFalse($navigationStart);
@@ -295,27 +296,27 @@ class AdminDashboardTest extends TestCase
 
         $navigation = substr($content, $navigationStart, $navigationEnd - $navigationStart);
         $expectedLinks = [
-            'Store',
-            'Desktops',
-            'Laptops',
-            'Categories',
-            'Top Selling',
-            'Build PC',
-            'Special offers',
             'Dashboard',
+            'Inventory',
+            'Stock In',
+            'POS',
+            'Quotations',
+            'Build PC',
+            'Customers',
+            'Suppliers',
+            'Warranty & Service',
+            'Expenses',
+            'Reports',
+            'Employees & Roles',
         ];
         $previousPosition = -1;
 
         foreach ($expectedLinks as $label) {
             $position = strpos($navigation, $label);
 
-            $this->assertNotFalse($position, "{$label} should be in the admin navbar.");
+            $this->assertNotFalse($position, "{$label} should be in the back-office navbar.");
             $this->assertGreaterThan($previousPosition, $position, "{$label} should appear in the requested navigation order.");
             $previousPosition = $position;
-        }
-
-        foreach (['Inventory', 'Stock In', 'POS', 'Quotations', 'Build PC Orders'] as $label) {
-            $this->assertStringNotContainsString($label, $navigation);
         }
     }
 
