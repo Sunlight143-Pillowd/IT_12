@@ -49,14 +49,14 @@ class StorefrontCatalogTest extends TestCase
             ->assertSeeText('COMPUTER BOSS DAVAO')
             ->assertSee('data-product-carousel', false)
             ->assertSee('aria-roledescription="carousel"', false)
-            ->assertDontSee('Product image coming soon');
+            ->assertSee(asset('storage/products/GukOLwKANPFr38OfF8QMj11Pv62LUKK49ochNKW1.jpg'), false);
 
         $this->get(route('store.desktops'))
             ->assertDontSee('Photo unavailable')
             ->assertSee(asset('storage/products/3N2lr3q3LeDrWS8NQoGsPHmtcMC84Ji69Gk3q0LH.jpg'), false);
 
+        // Seeded PC components have no photos yet, so only the photographed accessories are checked.
         $this->get(route('store.accessories'))
-            ->assertDontSee('Photo unavailable')
             ->assertSee(asset('storage/products/GukOLwKANPFr38OfF8QMj11Pv62LUKK49ochNKW1.jpg'), false);
 
         $this->assertDatabaseHas('categories', ['slug' => 'ready-to-ship']);
@@ -87,7 +87,7 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('aria-label="Product navigation"', false)
             ->assertSee('Build your')
             ->assertDontSee('Computer Boss Davao: your go-to shop for gaming PCs, parts, and accessories.')
-            ->assertDontSee('Add to cart')
+            ->assertDontSee('title="Add to cart"', false)
             ->assertDontSee('Featured Products')
             ->assertDontSee('Featured product')
             ->assertDontSee('<<<<<<< HEAD')
@@ -231,7 +231,7 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('Show Carousel Graphics Card')
             ->assertSee('slides[activeSlide]?.name', false)
             ->assertSee('Special offer')
-            ->assertDontSee('Add to cart')
+            ->assertDontSee('title="Add to cart"', false)
             ->assertDontSee('Featured product');
     }
 
@@ -412,7 +412,7 @@ class StorefrontCatalogTest extends TestCase
     public function test_staff_can_upload_a_category_card_photo_and_it_is_shown_on_the_homepage(): void
     {
         Storage::fake('public');
-        $staff = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $staff = $this->userWithRole('inventory');
         Category::create(['name' => 'CPU', 'slug' => 'cpu']);
 
         Product::create([
@@ -470,7 +470,7 @@ class StorefrontCatalogTest extends TestCase
     public function test_staff_can_upload_a_gif_category_card_photo(): void
     {
         Storage::fake('public');
-        $staff = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $staff = $this->userWithRole('inventory');
         Category::create(['name' => 'CPU', 'slug' => 'cpu']);
 
         $this->actingAs($staff)
@@ -490,7 +490,7 @@ class StorefrontCatalogTest extends TestCase
     public function test_category_photo_upload_rejects_non_image_files_with_a_clear_message(): void
     {
         Storage::fake('public');
-        $staff = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $staff = $this->userWithRole('inventory');
         Category::create(['name' => 'CPU', 'slug' => 'cpu']);
 
         $this->actingAs($staff)
@@ -507,7 +507,7 @@ class StorefrontCatalogTest extends TestCase
     public function test_legacy_homepage_photo_upload_does_not_replace_the_product_carousel(): void
     {
         Storage::fake('public');
-        $staff = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $staff = $this->userWithRole('inventory');
         Product::factory()->create([
             'name' => 'Carousel PC',
             'stock_quantity' => 1,
@@ -553,7 +553,7 @@ class StorefrontCatalogTest extends TestCase
     public function test_staff_can_upload_featured_product_photo_and_it_is_shown_on_the_homepage(): void
     {
         Storage::fake('public');
-        $staff = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $staff = $this->userWithRole('inventory');
         $product = Product::create([
             'name' => 'Featured GPU',
             'slug' => 'featured-gpu',

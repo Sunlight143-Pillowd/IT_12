@@ -20,7 +20,7 @@ class PcBuildWorkflowTest extends TestCase
 
     public function test_serialized_pc_build_sale_records_named_customer_and_unit_on_receipt(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('cashier');
         $product = Product::factory()->create([
             'name' => 'Serial Build CPU',
             'type' => 'cpu',
@@ -42,6 +42,7 @@ class PcBuildWorkflowTest extends TestCase
             'product_id' => $product->id,
             'serial_number' => 'CPU-BUILD-001',
             'warranty_months' => 36,
+            'warranty_ends_at' => '2029-12-16',
             'status' => 'in_stock',
         ]);
 
@@ -61,7 +62,7 @@ class PcBuildWorkflowTest extends TestCase
         $this->actingAs($user)->get(route('pos.receipt', $sale))
             ->assertOk()
             ->assertSee('CPU-BUILD-001')
-            ->assertSee('36 months')
+            ->assertSee('Warranty through: Dec 16, 2029')
             ->assertSee('VAT (12%, included)')
             ->assertSee('₱1,285.71');
     }
@@ -129,7 +130,7 @@ class PcBuildWorkflowTest extends TestCase
 
     public function test_pc_build_requires_a_customer_name(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('cashier');
         $product = Product::factory()->create(['type' => 'cpu', 'category' => 'CPU']);
 
         $this->actingAs($user)->from(route('buildpc.index'))->post(route('buildpc.store'), [
@@ -142,7 +143,7 @@ class PcBuildWorkflowTest extends TestCase
 
     public function test_staff_build_automatically_uses_one_of_each_selected_component(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('cashier');
         $product = Product::factory()->create([
             'type' => 'cpu',
             'category' => 'CPU',
@@ -154,7 +155,7 @@ class PcBuildWorkflowTest extends TestCase
             ->get(route('buildpc.index'))
             ->assertOk()
             ->assertSee('href="'.route('dashboard').'"', false)
-            ->assertSee('border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-600 hover:text-purple-600', false)
+            ->assertSee('border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-green-600 hover:text-green-600', false)
             ->assertSee('Customer Build / PC Build Management')
             ->assertSee('No customer PC builds have been submitted.')
             ->assertDontSee('Other Components')

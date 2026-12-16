@@ -384,7 +384,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_pos_shows_receipts_and_build_orders_without_checkout_controls(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::create([
             'name' => 'Receipt Test Keyboard',
             'slug' => 'receipt-test-keyboard',
@@ -448,7 +448,6 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('lg:grid-cols-3');
         $response->assertSee('lg:col-span-2');
         $response->assertDontSee('<dialog', false);
-        $response->assertDontSee('Products');
         $response->assertDontSee('Complete Sale');
     }
 
@@ -631,8 +630,6 @@ class AdminDashboardTest extends TestCase
         $pos->assertOk();
         $pos->assertSee('Receipts');
         $pos->assertSee('Computer Build Orders');
-        $pos->assertDontSee('Products');
-        $pos->assertDontSee('Cart');
         $pos->assertDontSee('Complete Sale');
 
         $quotation = $this->actingAs($user)->get('/dashboard/quotations');

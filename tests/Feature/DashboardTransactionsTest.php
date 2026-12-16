@@ -68,7 +68,7 @@ class DashboardTransactionsTest extends TestCase
 
     public function test_pos_lists_supplier_invoices_and_charts_sales_and_accepted_customer_builds(): void
     {
-        $employee = User::factory()->create();
+        $employee = $this->userWithRole('owner');
         $customer = User::factory()->create();
         $product = Product::factory()->create(['name' => 'Analytics CPU']);
         $sale = Sale::create([
