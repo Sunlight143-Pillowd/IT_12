@@ -84,7 +84,7 @@
                                     </select>
                                 </label>
                                 <label class="text-xs font-semibold text-gray-600">Quantity
-                                    <input type="number" name="items[0][quantity]" min="1" value="1" required class="delivery-quantity mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
+                                    <input type="number" name="items[0][quantity]" min="1" value="5" required class="delivery-quantity mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
                                 </label>
                                 <label class="text-xs font-semibold text-gray-600">Unit cost
                                     <input type="number" name="items[0][unit_cost]" min="0" step="0.01" required class="mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
@@ -102,7 +102,7 @@
                                     <input type="date" name="items[0][warranty_ends_at]" class="delivery-warranty-ends-at mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
                                 </label>
                                 <label class="text-xs font-semibold text-gray-600 md:col-span-2">Serial numbers, one per line
-                                    <textarea name="items[0][serial_numbers]" rows="2" class="delivery-serials mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm"></textarea>
+                                    <textarea name="items[0][serial_numbers]" rows="5" class="delivery-serials mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm"></textarea>
                                 </label>
                             </div>
                         </div>
@@ -127,7 +127,7 @@
                             </select>
                         </label>
                         <label class="text-xs font-semibold text-gray-600">Quantity
-                            <input type="number" min="1" value="1" required class="delivery-quantity mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
+                            <input type="number" min="1" value="5" required class="delivery-quantity mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
                         </label>
                         <label class="text-xs font-semibold text-gray-600">Unit cost
                             <input type="number" min="0" step="0.01" required class="mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
@@ -145,7 +145,7 @@
                             <input type="date" class="delivery-warranty-ends-at mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm">
                         </label>
                         <label class="text-xs font-semibold text-gray-600 md:col-span-2">Serial numbers, one per line
-                            <textarea rows="2" class="delivery-serials mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm"></textarea>
+                            <textarea rows="5" class="delivery-serials mt-1 w-full rounded border border-gray-300 bg-white px-2 py-2 text-sm"></textarea>
                         </label>
                         <button type="button" class="remove-delivery-item justify-self-start text-xs font-semibold text-red-600">Remove item</button>
                     </div>

@@ -57,10 +57,13 @@
         <div class="store-product-grid">
             @forelse ($products as $product)
                 @php($availableStock = $product->availableStock())
+                @php($productDetailsUrl = route('store.product.show', ['product' => $product->slug]))
                 <article class="store-product-card" x-data="{ preview: null }">
                     <div class="store-product-media">
                         @if ($product->image_path)
-                            <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy">
+                            <a href="{{ $productDetailsUrl }}" aria-label="View {{ $product->name }} details">
+                                <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy">
+                            </a>
                         @else
                             <template x-if="preview">
                                 <img :src="preview" alt="{{ $product->name }}">
@@ -83,7 +86,7 @@
                         @endif
                     </div>
                     <div class="store-product-body">
-                        <h2>{{ $product->name }}</h2>
+                        <h2><a href="{{ $productDetailsUrl }}">{{ $product->name }}</a></h2>
                         @if (filled($product->description))
                             <p>{{ $product->description }}</p>
                         @endif

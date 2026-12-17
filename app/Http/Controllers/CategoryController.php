@@ -74,19 +74,22 @@ class CategoryController extends Controller
         return redirect()->route('inventory.index')->with('success', 'Category updated successfully.');
     }
 
-    public function destroy(Request $request, Category $category): RedirectResponse
+    public function archive(Request $request, Category $category): RedirectResponse
     {
         abort_unless($request->user()?->hasPermission('inventory.manage'), 403);
 
-        $imagePath = $category->image_path;
+        $category->update(['is_active' => false]);
 
-        $category->delete();
+        return redirect()->route('inventory.index')->with('success', 'Category archived successfully.');
+    }
 
-        if ($imagePath) {
-            Storage::disk('public')->delete($imagePath);
-        }
+    public function restore(Request $request, Category $category): RedirectResponse
+    {
+        abort_unless($request->user()?->hasPermission('inventory.manage'), 403);
 
-        return redirect()->route('inventory.index')->with('success', 'Category deleted successfully.');
+        $category->update(['is_active' => true]);
+
+        return redirect()->route('inventory.index')->with('success', 'Category restored successfully.');
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -99,7 +102,13 @@ class CategoryController extends Controller
         ]);
         $categoryIds = $validated['category_ids'];
 
-        if (count($categoryIds) !== Category::count()) {
+        $activeCategoryCount = Category::query()->where('is_active', true)->count();
+        $includesArchivedCategory = Category::query()
+            ->whereIn('id', $categoryIds)
+            ->where('is_active', false)
+            ->exists();
+
+        if (count($categoryIds) !== $activeCategoryCount || $includesArchivedCategory) {
             throw ValidationException::withMessages([
                 'category_ids' => 'The category order is incomplete. Refresh and try again.',
             ]);
@@ -120,7 +129,10 @@ class CategoryController extends Controller
     {
         abort_unless($request->user()?->hasPermission('inventory.manage'), 403);
 
-        $category = Category::query()->where('slug', $categorySlug)->firstOrFail();
+        $category = Category::query()
+            ->where('slug', $categorySlug)
+            ->where('is_active', true)
+            ->firstOrFail();
         $request->validate([
             'image' => [
                 'required',

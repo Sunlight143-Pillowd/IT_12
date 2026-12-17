@@ -7,6 +7,7 @@ use App\Models\PcBuild;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,17 +15,51 @@ use Illuminate\View\View;
 
 class QuotationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::query()->where('is_active', true)->inStock()->orderBy('name')->get();
-        $quotations = Quotation::with('items')->latest()->limit(10)->get();
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $quotations = Quotation::query()
+            ->with('employee')
+            ->withCount('items')
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('customer_name', 'like', "%{$search}%")
+                        ->orWhere('customer_contact', 'like', "%{$search}%")
+                        ->orWhere('notes', 'like', "%{$search}%")
+                        ->orWhereHas('employee', function (Builder $employeeQuery) use ($search): void {
+                            $employeeQuery->where('name', 'like', "%{$search}%");
+                        });
 
-        return view('quotations', compact('products', 'quotations'));
+                    if (ctype_digit($search)) {
+                        $query->orWhere('id', (int) $search);
+                    }
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('quotations', compact('quotations', 'search'));
+    }
+
+    public function create(Request $request): View
+    {
+        $products = Product::query()
+            ->where('is_active', true)
+            ->inStock()
+            ->orderBy('name')
+            ->get();
+        $creatorName = $request->user()->name;
+
+        return view('quotation-create', compact('products', 'creatorName'));
     }
 
     public function show(Quotation $quotation): View
     {
-        $quotation->load('items');
+        $quotation->load('items', 'employee');
 
         return view('quotation-show', compact('quotation'));
     }
@@ -105,6 +140,7 @@ class QuotationController extends Controller
                     'quotation_id' => $quotation->id,
                     'product_id' => $product->id,
                     'product_name' => $product->name,
+                    'description' => $product->description,
                     'unit_price' => $product->price,
                     'quantity' => $qty,
                     'subtotal' => $subtotal,

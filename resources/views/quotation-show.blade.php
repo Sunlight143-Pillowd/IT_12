@@ -28,6 +28,8 @@
                     <div class="sm:text-right">
                         <p class="text-xs font-bold uppercase text-gray-500">Created</p>
                         <p class="mt-1 text-sm text-gray-700">{{ $quotation->created_at->format('M j, Y g:i A') }}</p>
+                        <p class="mt-3 text-xs font-bold uppercase text-gray-500">Prepared by</p>
+                        <p class="mt-1 text-sm text-gray-700">{{ $quotation->employee?->name ?: 'Not recorded' }}</p>
                     </div>
                 </div>
 
@@ -44,7 +46,12 @@
                         <tbody>
                             @foreach ($quotation->items as $item)
                                 <tr class="border-t border-gray-100">
-                                    <td class="px-3 py-3 font-semibold text-gray-900">{{ $item->product_name }}</td>
+                                    <td class="px-3 py-3">
+                                        <p class="font-semibold text-gray-900">{{ $item->product_name }}</p>
+                                        @if (filled($item->description))
+                                            <p class="mt-1 whitespace-pre-line text-xs leading-5 text-gray-600">{{ $item->description }}</p>
+                                        @endif
+                                    </td>
                                     <td class="px-3 py-3">₱{{ number_format($item->unit_price, 2) }}</td>
                                     <td class="px-3 py-3">{{ $item->quantity }}</td>
                                     <td class="px-3 py-3 text-right font-semibold">₱{{ number_format($item->subtotal, 2) }}</td>

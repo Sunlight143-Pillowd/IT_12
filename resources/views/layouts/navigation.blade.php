@@ -23,7 +23,7 @@
         ['warranty.verify', 'warranty.index', 'Warranty & Service'],
         ['expenses.manage', 'expenses.index', 'Expenses'],
         ['reports.view', 'reports.index', 'Reports'],
-        ['employees.manage', 'employees.index', 'Employees & Roles'],
+        ['staff.directory', 'employees.index', 'Staff Directory'],
     ];
 @endphp
 
@@ -117,7 +117,7 @@
                 </a>
                 <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
                 @foreach ($staffLinks as [$permission, $routeName, $label])
-                    @if ($account->hasPermission($permission))
+                    @if ($permission === 'staff.directory' ? $account->is_active && $account->isEmployee() : $account->hasPermission($permission))
                         <a href="{{ route($routeName) }}" @if (request()->routeIs(Str::before($routeName, '.').'.*') && ! request()->routeIs('buildpc.customer*')) aria-current="true" @endif>{{ $label }}</a>
                     @endif
                 @endforeach

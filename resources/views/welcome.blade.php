@@ -69,7 +69,10 @@
                              role="group" aria-roledescription="slide" aria-label="{{ $index + 1 }} of {{ $specialOffers->count() }}">
                         <div class="home-offer-media">
                             @if ($product->featured_image_path)
-                                <img src="{{ asset('storage/'.$product->featured_image_path) }}" alt="{{ $product->name }}" loading="lazy">
+                                <a href="{{ route('store.product.show', ['product' => $product->slug]) }}"
+                                   aria-label="View {{ $product->name }} details">
+                                    <img src="{{ asset('storage/'.$product->featured_image_path) }}" alt="{{ $product->name }}" loading="lazy">
+                                </a>
                             @else
                                 <div class="store-image-fallback">
                                     <x-store.icon name="box" />
@@ -79,7 +82,7 @@
                         </div>
                         <div class="home-offer-info">
                             <p class="store-eyebrow">Special offer</p>
-                            <h3>{{ $product->name }}</h3>
+                            <h3><a href="{{ route('store.product.show', ['product' => $product->slug]) }}">{{ $product->name }}</a></h3>
                             <p class="home-offer-description">{{ $carouselSlides[$index]['description'] }}</p>
                             <p class="home-offer-price">₱{{ number_format($product->price, 0) }}</p>
                             <p class="home-offer-stock">{{ $availableStock }} in stock <span aria-hidden="true">·</span> 12% Philippine VAT included</p>

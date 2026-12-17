@@ -16,8 +16,15 @@ class QuotationWorkflowTest extends TestCase
 
     public function test_saved_quotation_can_be_viewed_with_its_purpose_and_items(): void
     {
-        $user = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
-        $product = Product::factory()->create(['name' => 'Quotation Monitor']);
+        $user = User::factory()->create([
+            'email' => 'employee@davaobosscomputer.com',
+            'name' => 'Quotation Creator',
+        ]);
+        $product = Product::factory()->create([
+            'name' => 'Quotation Monitor',
+            'description' => 'Product catalog description',
+            'stock_quantity' => 2,
+        ]);
         $quotation = Quotation::create([
             'employee_id' => $user->id,
             'customer_name' => 'Quotation Customer',
@@ -29,6 +36,7 @@ class QuotationWorkflowTest extends TestCase
         $quotation->items()->create([
             'product_id' => $product->id,
             'product_name' => 'Quotation Monitor',
+            'description' => 'Saved product specifications',
             'unit_price' => 2500,
             'quantity' => 2,
             'subtotal' => 5000,
@@ -36,12 +44,25 @@ class QuotationWorkflowTest extends TestCase
 
         $index = $this->actingAs($user)->get(route('quotation.index'));
         $index->assertOk();
+        $index->assertSee(route('quotation.create'), false);
+        $index->assertSee('Quotation Creator');
+        $index->assertSee('Prepared By');
+        $index->assertSee('name="search"', false);
+        $index->assertDontSee('Build a Quotation');
         $index->assertSee(route('quotation.show', $quotation), false);
         $index->assertSee('>View</a>', false);
         $index->assertSee(route('quotation.builds', $quotation), false);
         $index->assertSee('>Build PC</a>', false);
         $index->assertSee('VAT included');
-        $index->assertSee('name="customer_address"', false);
+        $index->assertDontSee('name="customer_address"', false);
+
+        $create = $this->actingAs($user)->get(route('quotation.create'));
+        $create->assertOk();
+        $create->assertSee('Prepared by');
+        $create->assertSee('value="Quotation Creator"', false);
+        $create->assertSee('Product catalog description');
+        $create->assertSee('name="customer_address"', false);
+        $create->assertDontSee('Quotation List');
 
         $detail = $this->actingAs($user)->get(route('quotation.show', $quotation));
         $detail->assertOk();
@@ -49,15 +70,24 @@ class QuotationWorkflowTest extends TestCase
         $detail->assertSee('123 Main Street, Davao City');
         $detail->assertSee('Explain the workstation configuration and price.');
         $detail->assertSee('Quotation Monitor');
+        $detail->assertSee('Quotation Creator');
+        $detail->assertSee('Saved product specifications');
         $detail->assertSee('₱5,000.00');
         $detail->assertSee('VAT (12%, included)');
         $detail->assertSee('₱535.71');
     }
 
-    public function test_quotation_form_saves_the_customer_address(): void
+    public function test_quotation_form_saves_creator_and_product_description_snapshot(): void
     {
-        $employee = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
-        $product = Product::factory()->create(['price' => 2500, 'stock_quantity' => 10]);
+        $employee = User::factory()->create([
+            'email' => 'employee@davaobosscomputer.com',
+            'name' => 'Quotation Staff Member',
+        ]);
+        $product = Product::factory()->create([
+            'price' => 2500,
+            'stock_quantity' => 10,
+            'description' => 'Original product specifications',
+        ]);
 
         $response = $this->actingAs($employee)->post(route('quotation.store'), [
             'cart_json' => json_encode([
@@ -71,7 +101,74 @@ class QuotationWorkflowTest extends TestCase
         $this->assertDatabaseHas('quotations', [
             'customer_name' => 'Quotation Customer',
             'customer_address' => '123 Main Street, Davao City',
+            'employee_id' => $employee->id,
         ]);
+        $this->assertDatabaseHas('quotation_items', [
+            'product_id' => $product->id,
+            'description' => 'Original product specifications',
+        ]);
+
+        $quotation = Quotation::query()->sole();
+        $product->update(['description' => 'Updated product specifications']);
+
+        $this->actingAs($employee)
+            ->get(route('quotation.show', $quotation))
+            ->assertSee('Original product specifications')
+            ->assertDontSee('Updated product specifications');
+    }
+
+    public function test_quotation_search_matches_creator_names(): void
+    {
+        $employee = User::factory()->create([
+            'email' => 'employee@davaobosscomputer.com',
+            'name' => 'Searchable Creator',
+        ]);
+        $matchingQuotation = Quotation::create([
+            'employee_id' => $employee->id,
+            'customer_name' => 'Searchable Customer',
+            'total_amount' => 1000,
+        ]);
+        Quotation::create([
+            'employee_id' => $employee->id,
+            'customer_name' => 'Different Customer',
+            'total_amount' => 2000,
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('quotation.index', ['search' => 'Searchable Creator']))
+            ->assertSee('#'.$matchingQuotation->id)
+            ->assertSee('Searchable Customer')
+            ->assertDontSee('Different Customer');
+    }
+
+    public function test_quotation_search_matches_customer_names(): void
+    {
+        $employee = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+        $matchingQuotation = Quotation::create([
+            'employee_id' => $employee->id,
+            'customer_name' => 'Searchable Customer',
+            'total_amount' => 1000,
+        ]);
+        Quotation::create([
+            'employee_id' => $employee->id,
+            'customer_name' => 'Different Customer',
+            'total_amount' => 2000,
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('quotation.index', ['search' => 'Searchable Customer']))
+            ->assertSee('#'.$matchingQuotation->id)
+            ->assertSee('Searchable Customer')
+            ->assertDontSee('Different Customer');
+    }
+
+    public function test_quotation_search_rejects_non_string_queries(): void
+    {
+        $employee = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+
+        $this->actingAs($employee)
+            ->get(route('quotation.index', ['search' => ['invalid']]))
+            ->assertSessionHasErrors('search');
     }
 
     public function test_quotation_builds_show_all_records_matching_the_customer_email(): void

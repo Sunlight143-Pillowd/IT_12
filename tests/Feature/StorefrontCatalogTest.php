@@ -178,6 +178,43 @@ class StorefrontCatalogTest extends TestCase
             ->assertDontSee('>>>>>>>');
     }
 
+    public function test_customer_can_open_product_details_from_the_catalog(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Product Details Desktop',
+            'sku' => 'CB-DETAIL-01',
+            'type' => 'desktop',
+            'category' => 'Gaming',
+            'description' => 'Ryzen 7 processor with a dedicated graphics card.',
+            'size' => 'Mid Tower',
+            'tags' => 'Gaming, RTX',
+            'warranty_months' => 24,
+            'stock_quantity' => 2,
+        ]);
+        $productDetailsUrl = route('store.product.show', ['product' => $product->slug]);
+
+        $this->get(route('store.desktops'))
+            ->assertSee('Product Details Desktop')
+            ->assertSee('href="'.$productDetailsUrl.'"', false);
+
+        $this->get($productDetailsUrl)
+            ->assertSee('Ryzen 7 processor with a dedicated graphics card.')
+            ->assertSee('Specifications')
+            ->assertSee('CB-DETAIL-01')
+            ->assertSee('Gaming, RTX')
+            ->assertSee('Mid Tower')
+            ->assertSee('24 months')
+            ->assertSee('2 in stock');
+    }
+
+    public function test_archived_products_cannot_be_opened_in_the_storefront(): void
+    {
+        $product = Product::factory()->create(['is_active' => false]);
+
+        $this->get(route('store.product.show', ['product' => $product->slug]))
+            ->assertNotFound();
+    }
+
     public function test_desktop_catalog_hides_ready_to_ship_filter_chip_but_filter_route_still_works(): void
     {
         Product::factory()->create([
@@ -203,14 +240,14 @@ class StorefrontCatalogTest extends TestCase
 
     public function test_homepage_hero_carousel_shows_in_stock_special_offers_with_navigation(): void
     {
-        Product::factory()->create([
+        $gamingProduct = Product::factory()->create([
             'name' => 'Carousel Gaming PC',
             'description' => 'A complete gaming setup for smooth play.',
             'price' => 25000,
             'stock_quantity' => 3,
             'is_active' => true,
         ]);
-        Product::factory()->create([
+        $graphicsCard = Product::factory()->create([
             'name' => 'Carousel Graphics Card',
             'description' => 'Fast graphics for high-resolution gaming.',
             'price' => 15000,
@@ -225,6 +262,8 @@ class StorefrontCatalogTest extends TestCase
             ->assertSee('A complete gaming setup for smooth play.')
             ->assertSee('Carousel Graphics Card')
             ->assertSee('Fast graphics for high-resolution gaming.')
+            ->assertSee('href="'.route('store.product.show', ['product' => $gamingProduct->slug]).'"', false)
+            ->assertSee('href="'.route('store.product.show', ['product' => $graphicsCard->slug]).'"', false)
             ->assertSee('Previous special offer')
             ->assertSee('Next special offer')
             ->assertSee('Show Carousel Gaming PC')

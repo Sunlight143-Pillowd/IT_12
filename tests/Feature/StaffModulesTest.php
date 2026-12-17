@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\CustomerCredit;
 use App\Models\Expense;
 use App\Models\Product;
+use App\Models\Quotation;
 use App\Models\Role;
 use App\Models\Sale;
 use App\Models\User;
@@ -112,6 +113,103 @@ class StaffModulesTest extends TestCase
         $this->actingAs($owner)->get(route('roles.index'))->assertOk();
         $this->actingAs($owner)->get(route('expenses.index'))->assertOk();
         $this->actingAs($owner)->get(route('reports.index'))->assertOk();
+    }
+
+    public function test_employee_can_remove_a_staff_member_while_preserving_their_account_history(): void
+    {
+        $cashierRole = Role::query()->where('slug', 'cashier')->firstOrFail();
+        $technicalRole = Role::query()->where('slug', 'technical')->firstOrFail();
+        $cashier = User::factory()->create(['role_id' => $cashierRole->id]);
+        $technicalStaff = User::factory()->create(['role_id' => $technicalRole->id]);
+        $quotation = Quotation::create([
+            'employee_id' => $technicalStaff->id,
+            'customer_name' => 'Historical Quotation Customer',
+            'total_amount' => 1000,
+        ]);
+
+        $this->actingAs($cashier)
+            ->get(route('employees.index'))
+            ->assertOk()
+            ->assertSee($technicalStaff->name)
+            ->assertSee('Remove from directory')
+            ->assertDontSee('Create Employee Account');
+
+        $this->actingAs($cashier)
+            ->post(route('employees.store'), [])
+            ->assertForbidden();
+
+        $this->actingAs($cashier)
+            ->post(route('employees.archive', $technicalStaff))
+            ->assertRedirect(route('employees.index', ['status' => 'active']));
+
+        $this->assertFalse($technicalStaff->fresh()->is_active);
+        $this->assertModelExists($technicalStaff->fresh());
+        $this->assertModelExists($quotation->fresh());
+        $this->assertDatabaseHas('quotations', [
+            'id' => $quotation->id,
+            'employee_id' => $technicalStaff->id,
+        ]);
+
+        $this->actingAs($cashier)
+            ->get(route('employees.index', ['status' => 'inactive']))
+            ->assertOk()
+            ->assertSee($technicalStaff->name)
+            ->assertSee('Restore to directory');
+
+        $this->actingAs($cashier)
+            ->post(route('employees.restore', $technicalStaff))
+            ->assertRedirect(route('employees.index', ['status' => 'inactive']));
+
+        $this->assertTrue($technicalStaff->fresh()->is_active);
+    }
+
+    public function test_owner_can_remove_a_staff_member_from_the_directory(): void
+    {
+        $ownerRole = Role::query()->where('slug', 'owner')->firstOrFail();
+        $cashierRole = Role::query()->where('slug', 'cashier')->firstOrFail();
+        $owner = User::factory()->create(['role_id' => $ownerRole->id]);
+        $cashier = User::factory()->create(['role_id' => $cashierRole->id]);
+
+        $this->actingAs($owner)
+            ->post(route('employees.archive', $cashier))
+            ->assertRedirect(route('employees.index', ['status' => 'active']));
+
+        $this->assertFalse($cashier->fresh()->is_active);
+    }
+
+    public function test_staff_cannot_remove_their_own_account_or_an_owner_account(): void
+    {
+        $cashierRole = Role::query()->where('slug', 'cashier')->firstOrFail();
+        $ownerRole = Role::query()->where('slug', 'owner')->firstOrFail();
+        $cashier = User::factory()->create(['role_id' => $cashierRole->id]);
+        $owner = User::factory()->create(['role_id' => $ownerRole->id]);
+
+        $this->actingAs($cashier)
+            ->post(route('employees.archive', $cashier))
+            ->assertSessionHasErrors('employee');
+
+        $this->actingAs($cashier)
+            ->post(route('employees.archive', $owner))
+            ->assertForbidden();
+
+        $this->assertTrue($cashier->fresh()->is_active);
+        $this->assertTrue($owner->fresh()->is_active);
+    }
+
+    public function test_customer_cannot_open_the_staff_directory(): void
+    {
+        $customerRole = Role::query()->where('slug', 'customer')->firstOrFail();
+        $customer = User::factory()->create(['role_id' => $customerRole->id]);
+
+        $this->actingAs($customer)
+            ->get(route('employees.index'))
+            ->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_from_the_staff_directory(): void
+    {
+        $this->get(route('employees.index'))
+            ->assertRedirect(route('login'));
     }
 
     public function test_owner_can_record_expenses_and_view_them_in_reports(): void

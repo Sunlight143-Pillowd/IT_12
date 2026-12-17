@@ -107,7 +107,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $categoryRecords = Schema::hasTable('categories')
-            ? Category::query()->orderBy('sort_order')->orderBy('id')->get()
+            ? Category::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get()
             : collect();
         $availableCategories = Schema::hasTable('products')
             ? Product::query()
@@ -157,6 +157,16 @@ class HomeController extends Controller
             ->all();
 
         return view('welcome', compact('categoryCards', 'specialOffers', 'carouselSlides'));
+    }
+
+    public function showProduct(Product $product): View
+    {
+        abort_unless($product->is_active, 404);
+
+        return view('store.product', [
+            'product' => $product,
+            'availableStock' => $product->availableStock(),
+        ]);
     }
 
     public function desktops(Request $request): View
@@ -304,6 +314,7 @@ class HomeController extends Controller
             : collect();
         $categoryLinks = Schema::hasTable('categories')
             ? Category::query()
+                ->where('is_active', true)
                 ->whereIn('name', $availableCategories)
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -326,7 +337,7 @@ class HomeController extends Controller
     public function category(string $categorySlug): View
     {
         $category = Schema::hasTable('categories')
-            ? Category::query()->where('slug', $categorySlug)->first()
+            ? Category::query()->where('slug', $categorySlug)->where('is_active', true)->first()
             : null;
         abort_if($category === null, 404);
 

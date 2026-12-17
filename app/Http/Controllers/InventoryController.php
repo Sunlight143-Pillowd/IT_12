@@ -46,12 +46,19 @@ class InventoryController extends Controller
     {
         $selectedCategory = trim((string) $request->query('category', ''));
         $search = trim((string) $request->query('search', ''));
+        $productStatus = in_array($request->query('status'), ['active', 'archived'], true)
+            ? $request->query('status')
+            : 'active';
+        $categoryStatus = in_array($request->query('category_status'), ['active', 'archived'], true)
+            ? $request->query('category_status')
+            : 'active';
         $stockSort = $request->query('stock_sort', 'name');
         $stockSort = in_array($stockSort, ['name', 'ascending', 'descending'], true)
             ? $stockSort
             : 'name';
 
         $products = Product::query()
+            ->where('is_active', $productStatus === 'active')
             ->with('stockInItems.stockIn')
             ->when($selectedCategory !== '' && $selectedCategory !== 'all', function ($query) use ($selectedCategory) {
                 $query->where('category', $selectedCategory);
@@ -70,14 +77,20 @@ class InventoryController extends Controller
             ->when($stockSort === 'name', fn ($query) => $query->orderBy('type')->orderBy('name'))
             ->get();
 
-        $categoryRecords = Category::query()->orderBy('sort_order')->orderBy('id')->get();
-        $categories = $categoryRecords->pluck('name')->all();
+        $categoryRecords = Category::query()
+            ->where('is_active', $categoryStatus === 'active')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $categories = Category::query()->where('is_active', true)->orderBy('name')->pluck('name')->all();
 
         return view('inventory', [
             'products' => $products,
             'categories' => $categories,
             'categoryRecords' => $categoryRecords,
+            'categoryStatus' => $categoryStatus,
             'selectedCategory' => $selectedCategory,
+            'productStatus' => $productStatus,
             'search' => $search,
             'stockSort' => $stockSort,
         ]);
@@ -137,7 +150,10 @@ class InventoryController extends Controller
 
     public function edit(Product $product): View
     {
-        $categories = Category::orderBy('name')->pluck('name')->all();
+        $categories = Category::query()->where('is_active', true)->orderBy('name')->pluck('name')->all();
+        if ($product->category && ! in_array($product->category, $categories, true)) {
+            $categories[] = $product->category;
+        }
 
         return view('inventory-edit', [
             'product' => $product,
@@ -195,6 +211,20 @@ class InventoryController extends Controller
         $product->save();
 
         return redirect()->route('inventory.index')->with('success', 'Product details updated.');
+    }
+
+    public function archiveProduct(Product $product): RedirectResponse
+    {
+        $product->update(['is_active' => false]);
+
+        return redirect()->route('inventory.index')->with('success', 'Product archived successfully.');
+    }
+
+    public function restoreProduct(Product $product): RedirectResponse
+    {
+        $product->update(['is_active' => true]);
+
+        return redirect()->route('inventory.index')->with('success', 'Product restored successfully.');
     }
 
     public function uploadFeaturedImage(Request $request, Product $product): RedirectResponse

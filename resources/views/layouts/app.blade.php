@@ -35,6 +35,28 @@
             </main>
             @include('layouts.footer')
             @include('layouts.store-chatbot')
+            @guest
+                <x-modal name="sign-in-required" maxWidth="md" focusable>
+                    <section class="p-6" role="dialog" aria-modal="true" aria-labelledby="sign-in-required-title">
+                        <h2 id="sign-in-required-title" class="text-lg font-medium text-gray-900">
+                            Sign in required
+                        </h2>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Please sign in first to add products to your cart.
+                        </p>
+                        <div class="mt-6 flex justify-end gap-3">
+                            <button type="button"
+                                    x-on:click="$dispatch('close')"
+                                    class="store-button store-button-outline">
+                                Continue browsing
+                            </button>
+                            <a href="{{ route('login') }}" class="store-button store-button-lime">
+                                Sign in
+                            </a>
+                        </div>
+                    </section>
+                </x-modal>
+            @endguest
         </div>
         @stack('scripts')
     </body>

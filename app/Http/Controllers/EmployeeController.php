@@ -12,16 +12,23 @@ use Illuminate\View\View;
 
 class EmployeeController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $actor = $request->user();
+        abort_unless($actor !== null && $actor->is_active && $actor->isEmployee(), 403);
+
+        $status = $request->query('status', 'active');
+        $status = in_array($status, ['active', 'inactive'], true) ? $status : 'active';
         $employees = User::query()
             ->with('role')
             ->whereHas('role', fn ($query) => $query->where('slug', '!=', 'customer'))
+            ->where('is_active', $status === 'active')
             ->orderBy('name')
             ->get();
         $roles = Role::query()->where('slug', '!=', 'customer')->orderBy('name')->get();
+        $canManageEmployees = $actor->hasPermission('employees.manage');
 
-        return view('employees', compact('employees', 'roles'));
+        return view('employees', compact('employees', 'roles', 'status', 'canManageEmployees'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -72,5 +79,39 @@ class EmployeeController extends Controller
         $user->save();
 
         return back()->with('success', 'Employee account updated.');
+    }
+
+    public function archive(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_unless($actor !== null && $actor->is_active && $actor->isEmployee(), 403);
+        abort_unless($user->isEmployee(), 404);
+
+        if ($actor->is($user)) {
+            return back()->withErrors(['employee' => 'You cannot remove your own account from the staff directory.']);
+        }
+
+        if ($user->role?->slug === 'owner' && ! $actor->hasPermission('employees.manage')) {
+            abort(403);
+        }
+
+        $user->update(['is_active' => false]);
+
+        return redirect()
+            ->route('employees.index', ['status' => 'active'])
+            ->with('success', 'Employee removed from the staff directory. Their account and historical records were preserved.');
+    }
+
+    public function restore(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_unless($actor !== null && $actor->is_active && $actor->isEmployee(), 403);
+        abort_unless($user->isEmployee(), 404);
+
+        $user->update(['is_active' => true]);
+
+        return redirect()
+            ->route('employees.index', ['status' => 'inactive'])
+            ->with('success', 'Employee restored to the staff directory.');
     }
 }

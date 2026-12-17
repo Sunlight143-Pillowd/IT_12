@@ -55,7 +55,7 @@ class InventoryWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('<input type="text" name="name" value="Displays"', false)
             ->assertDontSee('<select name="name"', false)
-            ->assertSee('Delete Displays category');
+            ->assertSee('Archive Displays category');
 
         $this->from(route('inventory.index'))
             ->patch(route('inventory.categories.update', $category), [
@@ -72,7 +72,7 @@ class InventoryWorkflowTest extends TestCase
         $this->assertSame('Workstation Parts', $product->fresh()->category);
     }
 
-    public function test_category_can_be_deleted_without_deleting_products_in_that_category(): void
+    public function test_category_can_be_archived_and_restored_without_deleting_its_products_or_image(): void
     {
         Storage::fake('public');
         $user = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
@@ -83,16 +83,24 @@ class InventoryWorkflowTest extends TestCase
             'slug' => 'displays',
             'image_path' => $imagePath,
         ]);
-        $product = Product::factory()->create(['category' => 'Displays']);
+        $product = Product::factory()->create([
+            'name' => 'Archived Category Monitor',
+            'category' => 'Displays',
+            'stock_quantity' => 2,
+        ]);
 
         $this->actingAs($user)
-            ->delete(route('inventory.categories.destroy', $category))
+            ->post(route('inventory.categories.archive', $category))
             ->assertRedirect(route('inventory.index'))
-            ->assertSessionHas('success', 'Category deleted successfully.');
+            ->assertSessionHas('success', 'Category archived successfully.');
 
-        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'is_active' => false,
+        ]);
+        $this->assertModelExists($category);
         $this->assertModelExists($product);
-        $this->assertFalse(Storage::disk('public')->exists($imagePath));
+        Storage::disk('public')->assertExists($imagePath);
 
         $this->actingAs($user)
             ->get(route('home'))
@@ -102,12 +110,45 @@ class InventoryWorkflowTest extends TestCase
         $this->get(route('store.categories'))->assertDontSee('Displays');
         $this->get(route('store.category', ['categorySlug' => 'displays']))->assertNotFound();
         $this->get(route('inventory.index'))->assertDontSee('<option value="Displays"', false);
+        $this->get(route('inventory.index', ['category_status' => 'archived']))
+            ->assertSee('Displays')
+            ->assertSee('Restore Displays category');
 
         $this->actingAs($user)
             ->post(route('inventory.categories.image', 'displays'))
             ->assertNotFound();
 
-        $this->assertDatabaseMissing('categories', ['slug' => 'displays']);
+        $this->post(route('inventory.categories.restore', $category))
+            ->assertRedirect(route('inventory.index'))
+            ->assertSessionHas('success', 'Category restored successfully.');
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'is_active' => true,
+        ]);
+        Storage::disk('public')->assertExists($imagePath);
+        $this->get(route('store.categories'))->assertSee('Displays');
+        $this->get(route('store.category', ['categorySlug' => 'displays']))
+            ->assertOk()
+            ->assertSee('Archived Category Monitor');
+    }
+
+    public function test_users_without_inventory_permission_cannot_archive_categories(): void
+    {
+        $user = User::factory()->create();
+        $category = Category::create([
+            'name' => 'Protected Category',
+            'slug' => 'protected-category',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('inventory.categories.archive', $category))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'is_active' => true,
+        ]);
     }
 
     public function test_category_text_field_rejects_duplicate_category_names(): void
@@ -198,6 +239,65 @@ class InventoryWorkflowTest extends TestCase
         $this->assertLessThan(strpos($descending, 'Stock Sort High'), strpos($descending, 'Stock Sort Low'));
     }
 
+    public function test_products_can_be_archived_and_restored_from_inventory(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+        $activeProduct = Product::factory()->create(['name' => 'Active Archive Test']);
+        $archivedProduct = Product::factory()->create([
+            'name' => 'Archived Archive Test',
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('inventory.index'))
+            ->assertSee('Active Archive Test')
+            ->assertSee('Archive Active Archive Test')
+            ->assertDontSee('Archived Archive Test');
+
+        $this->post(route('inventory.products.archive', $activeProduct))
+            ->assertRedirect(route('inventory.index'))
+            ->assertSessionHas('success', 'Product archived successfully.');
+
+        $this->assertDatabaseHas('products', [
+            'id' => $activeProduct->id,
+            'is_active' => false,
+        ]);
+        $this->assertModelExists($activeProduct);
+        $this->get(route('inventory.index'))
+            ->assertDontSee('Active Archive Test');
+
+        $this->get(route('inventory.index', ['status' => 'archived']))
+            ->assertSee('Archived Archive Test')
+            ->assertSee('Restore Archived Archive Test')
+            ->assertSee('Active Archive Test');
+
+        $this->post(route('inventory.products.restore', $archivedProduct))
+            ->assertRedirect(route('inventory.index'))
+            ->assertSessionHas('success', 'Product restored successfully.');
+
+        $this->assertDatabaseHas('products', [
+            'id' => $archivedProduct->id,
+            'is_active' => true,
+        ]);
+        $this->get(route('inventory.index'))
+            ->assertSee('Archived Archive Test');
+    }
+
+    public function test_users_without_inventory_permission_cannot_archive_products(): void
+    {
+        $user = User::factory()->create();
+        $product = Product::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('inventory.products.archive', $product))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'is_active' => true,
+        ]);
+    }
+
     public function test_supplier_delivery_uploads_proof_records_units_and_increments_stock(): void
     {
         Storage::fake('public');
@@ -249,6 +349,18 @@ class InventoryWorkflowTest extends TestCase
         Storage::disk('public')->assertExists($stockIn->delivery_document_path);
         Storage::disk('public')->assertExists($stockIn->before_photo_path);
         Storage::disk('public')->assertExists($stockIn->after_photo_path);
+    }
+
+    public function test_stock_in_form_defaults_delivery_items_to_five_units(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('stock-in.index'))
+            ->assertSee('name="items[0][quantity]" min="1" value="5" required', false)
+            ->assertSee('type="number" min="1" value="5" required', false)
+            ->assertSee('<textarea name="items[0][serial_numbers]" rows="5"', false)
+            ->assertSee('<textarea rows="5"', false);
     }
 
     public function test_serial_count_mismatch_does_not_record_delivery_or_change_stock(): void

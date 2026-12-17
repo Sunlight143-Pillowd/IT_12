@@ -9,14 +9,14 @@
     <x-slot name="header">
         <div class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700" aria-hidden="true">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700" aria-hidden="true">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12v8.5" />
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-green-700">Back office</p>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Back office</p>
                     <h1 class="text-xl font-bold tracking-tight text-gray-950">{{ __('Inventory') }}</h1>
                 </div>
             </div>
@@ -25,7 +25,7 @@
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.78 3.22a.75.75 0 0 1 0 1.06L7.06 9h9.19a.75.75 0 0 1 0 1.5H7.06l4.72 4.72a.75.75 0 1 1-1.06 1.06l-6-6a.75.75 0 0 1 0-1.06l6-6a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/></svg>
                     Dashboard
                 </a>
-                <a href="{{ route('stock-in.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-green-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                <a href="{{ route('stock-in.index') }}" class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 3.5a.75.75 0 0 0-1.5 0v5.75H3.5a.75.75 0 0 0 0 1.5h5.75v5.75a.75.75 0 0 0 1.5 0v-5.75h5.75a.75.75 0 0 0 0-1.5h-5.75V3.5Z"/></svg>
                     Record stock-in
                 </a>
@@ -185,12 +185,22 @@
                 </details>
 
                 <div class="bg-white px-5 py-5 sm:px-6">
-                    <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <h3 class="text-sm font-bold text-gray-900">Categories</h3>
-                            <p class="mt-1 text-xs text-gray-500">Rename, add, or reorder the categories used in your catalog.</p>
+                            <p class="mt-1 text-xs text-gray-500">Rename, add, reorder, or archive categories used in your catalog.</p>
                         </div>
-                        <span class="w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">{{ $categoryRecords->count() }} categories</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <nav aria-label="Category status" class="inline-flex rounded-lg bg-gray-100 p-1">
+                                <a href="{{ route('inventory.index', ['category_status' => 'active']) }}"
+                                   @class(['rounded-md px-3 py-1.5 text-xs font-semibold transition', 'bg-white text-green-800 shadow-sm' => $categoryStatus === 'active', 'text-gray-600 hover:text-gray-900' => $categoryStatus !== 'active'])
+                                   @if ($categoryStatus === 'active') aria-current="page" @endif>Active</a>
+                                <a href="{{ route('inventory.index', ['category_status' => 'archived']) }}"
+                                   @class(['rounded-md px-3 py-1.5 text-xs font-semibold transition', 'bg-white text-green-800 shadow-sm' => $categoryStatus === 'archived', 'text-gray-600 hover:text-gray-900' => $categoryStatus !== 'archived'])
+                                   @if ($categoryStatus === 'archived') aria-current="page" @endif>Archived</a>
+                            </nav>
+                            <span class="w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">{{ $categoryRecords->count() }} {{ $categoryStatus === 'archived' ? 'archived ' : '' }}{{ \Illuminate\Support\Str::plural('category', $categoryRecords->count()) }}</span>
+                        </div>
                     </div>
 
                     <form method="POST" action="{{ route('inventory.categories.store') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -203,35 +213,48 @@
 
                     @if ($categoryRecords->isNotEmpty())
                         <div class="mt-4 border-t border-gray-100 pt-4">
-                            <form id="category-order-form" method="POST" action="{{ route('inventory.categories.reorder') }}" class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                @csrf
-                                <div data-category-order-inputs></div>
-                                <p class="text-xs text-gray-500">Drag a category card to change the display order.</p>
-                                <button type="submit" class="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:bg-gray-50">Save category order</button>
-                            </form>
+                            @if ($categoryStatus === 'active')
+                                <form id="category-order-form" method="POST" action="{{ route('inventory.categories.reorder') }}" class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                    @csrf
+                                    <div data-category-order-inputs></div>
+                                    <p class="text-xs text-gray-500">Drag a category card to change the display order.</p>
+                                    <button type="submit" class="min-h-9 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:bg-gray-50">Save category order</button>
+                                </form>
+                            @endif
                             <div data-category-list class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                                 @foreach ($categoryRecords as $category)
-                                    <div draggable="true" data-category-row data-category-id="{{ $category->id }}" class="flex min-w-0 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-2 transition duration-150 motion-reduce:transition-none">
-                                        <span aria-hidden="true" class="cursor-grab select-none rounded-md px-1.5 py-2 text-gray-400 active:cursor-grabbing">⠿</span>
+                                    <div @if ($categoryStatus === 'active') draggable="true" data-category-row data-category-id="{{ $category->id }}" @endif class="flex min-w-0 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-2 transition duration-150 motion-reduce:transition-none">
+                                        @if ($categoryStatus === 'active')
+                                            <span aria-hidden="true" class="cursor-grab select-none rounded-md px-1.5 py-2 text-gray-400 active:cursor-grabbing">⠿</span>
+                                        @endif
                                         <form method="POST" action="{{ route('inventory.categories.update', $category->id) }}" class="flex min-w-0 flex-1 items-center gap-2">
                                             @csrf
                                             @method('PATCH')
                                             <input type="text" name="name" value="{{ $category->name }}" aria-label="Editable category name for {{ $category->name }}" required class="min-w-0 flex-1 rounded-lg border-gray-300 bg-white px-2.5 py-2 text-sm focus:border-green-500 focus:ring-green-500">
                                             <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-bold text-green-800 transition hover:bg-green-100" aria-label="Save {{ $category->name }} category">Save</button>
                                         </form>
-                                        <form method="POST" action="{{ route('inventory.categories.destroy', $category->id) }}" onsubmit="return confirm(@js('Delete the '.$category->name.' category?'))">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500" aria-label="Delete {{ $category->name }} category">
-                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 2.75A1.75 1.75 0 0 0 6.75 4.5v.25h-2a.75.75 0 0 0 0 1.5h.3l.68 9.03A2.25 2.25 0 0 0 7.97 17.4h4.06a2.25 2.25 0 0 0 2.24-2.12l.68-9.03h.3a.75.75 0 0 0 0-1.5h-2V4.5a1.75 1.75 0 0 0-1.75-1.75h-3Zm3.25 2h-3.5V4.5a.25.25 0 0 1 .25-.25h3a.25.25 0 0 1 .25.25v.25Z" clip-rule="evenodd"/></svg>
-                                            </button>
-                                        </form>
+                                        @if ($category->is_active)
+                                            <form method="POST" action="{{ route('inventory.categories.archive', $category) }}" onsubmit="return confirm(@js('Archive '.$category->name.'? Assigned products will remain intact.'))">
+                                                @csrf
+                                                <button type="submit" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-2.5 text-xs font-semibold text-green-800 transition hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2" aria-label="Archive {{ $category->name }} category">
+                                                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.75 2A1.75 1.75 0 0 0 2 3.75v1.5C2 6.216 2.784 7 3.75 7h12.5C17.216 7 18 6.216 18 5.25v-1.5A1.75 1.75 0 0 0 16.25 2H3.75ZM3.5 8.5v7.75A1.75 1.75 0 0 0 5.25 18h9.5a1.75 1.75 0 0 0 1.75-1.75V8.5h-13ZM8 11.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/></svg>
+                                                    Archive
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('inventory.categories.restore', $category) }}">
+                                                @csrf
+                                                <button type="submit" class="inline-flex min-h-9 items-center rounded-lg border border-green-200 bg-green-50 px-2.5 text-xs font-semibold text-green-800 transition hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2" aria-label="Restore {{ $category->name }} category">Restore</button>
+                                            </form>
+                                        @endif
                                     </div>
                                 @endforeach
                             </div>
                         </div>
                     @else
-                        <p class="mt-4 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-500">No categories yet. Add a category to organize products.</p>
+                        <p class="mt-4 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-500">
+                            {{ $categoryStatus === 'archived' ? 'No archived categories.' : 'No categories yet. Add a category to organize products.' }}
+                        </p>
                     @endif
                 </div>
             </section>
@@ -246,7 +269,7 @@
                         <span class="w-fit rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">{{ $products->count() }} {{ \Illuminate\Support\Str::plural('product', $products->count()) }}</span>
                     </div>
 
-                    <form method="GET" action="{{ route('inventory.index') }}" class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(16rem,1.5fr)_minmax(10rem,1fr)_minmax(12rem,1fr)_auto]">
+                    <form method="GET" action="{{ route('inventory.index') }}" class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(16rem,1.5fr)_minmax(10rem,1fr)_minmax(10rem,1fr)_minmax(12rem,1fr)_auto]">
                         <label class="text-xs font-semibold text-gray-700">
                             Search products
                             <span class="relative mt-1.5 block">
@@ -260,6 +283,12 @@
                                 @foreach ($categories as $category)
                                     <option value="{{ $category }}" @selected($selectedCategory === $category)>{{ $category }}</option>
                                 @endforeach
+                            </select>
+                        </label>
+                        <label class="text-xs font-semibold text-gray-700">Product status
+                            <select name="status" class="mt-1.5 block w-full rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-green-500 focus:ring-green-500">
+                                <option value="active" @selected($productStatus === 'active')>Active products</option>
+                                <option value="archived" @selected($productStatus === 'archived')>Archived products</option>
                             </select>
                         </label>
                         <label class="text-xs font-semibold text-gray-700">Sort by stock
@@ -321,6 +350,9 @@
                                                 <div class="min-w-0">
                                                     <p class="truncate font-semibold text-gray-950">{{ $product->name }}</p>
                                                     <p class="mt-0.5 text-xs capitalize text-gray-500">{{ str_replace('_', ' ', $product->type) }}</p>
+                                                    @if (! $product->is_active)
+                                                        <span class="mt-1 inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">Archived</span>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </td>
@@ -344,7 +376,25 @@
                                         </td>
                                         <td class="px-4 py-3.5 capitalize text-gray-600">{{ str_replace('_', ' ', $product->stock_location) }}</td>
                                         <td class="px-5 py-3.5 text-right">
-                                            <a href="{{ route('inventory.products.edit', $product) }}" class="inline-flex min-h-9 items-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Edit item</a>
+                                            <div class="inline-flex items-center gap-2">
+                                                <a href="{{ route('inventory.products.edit', $product) }}" class="inline-flex min-h-9 items-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Edit item</a>
+                                                @if ($productStatus === 'active')
+                                                    <form method="POST" action="{{ route('inventory.products.archive', $product) }}" onsubmit="return confirm(@js('Archive '.$product->name.'? It will be hidden from active inventory.'))">
+                                                        @csrf
+                                                        <button type="submit" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 text-xs font-semibold text-green-800 transition hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2" aria-label="Archive {{ $product->name }}">
+                                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.75 2A1.75 1.75 0 0 0 2 3.75v1.5C2 6.216 2.784 7 3.75 7h12.5C17.216 7 18 6.216 18 5.25v-1.5A1.75 1.75 0 0 0 16.25 2H3.75ZM3.5 8.5v7.75A1.75 1.75 0 0 0 5.25 18h9.5a1.75 1.75 0 0 0 1.75-1.75V8.5h-13ZM8 11.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/></svg>
+                                                            Archive
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    <form method="POST" action="{{ route('inventory.products.restore', $product) }}">
+                                                        @csrf
+                                                        <button type="submit" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 text-xs font-semibold text-green-800 transition hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2" aria-label="Restore {{ $product->name }}">
+                                                            Restore
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

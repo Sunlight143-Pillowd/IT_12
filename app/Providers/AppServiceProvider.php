@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with(
                 'navigationCategories',
                 Schema::hasTable('categories')
-                    ? Category::query()->orderBy('sort_order')->orderBy('id')->get(['name', 'slug'])
+                    ? Category::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(['name', 'slug'])
                     : collect()
             );
         });

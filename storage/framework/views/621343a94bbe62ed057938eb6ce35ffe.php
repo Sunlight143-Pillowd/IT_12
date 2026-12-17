@@ -211,7 +211,10 @@
                              role="group" aria-roledescription="slide" aria-label="<?php echo e($index + 1); ?> of <?php echo e($specialOffers->count()); ?>">
                         <div class="home-offer-media">
                             <?php if($product->featured_image_path): ?>
-                                <img src="<?php echo e(asset('storage/'.$product->featured_image_path)); ?>" alt="<?php echo e($product->name); ?>" loading="lazy">
+                                <a href="<?php echo e(route('store.product.show', ['product' => $product->slug])); ?>"
+                                   aria-label="View <?php echo e($product->name); ?> details">
+                                    <img src="<?php echo e(asset('storage/'.$product->featured_image_path)); ?>" alt="<?php echo e($product->name); ?>" loading="lazy">
+                                </a>
                             <?php else: ?>
                                 <div class="store-image-fallback">
                                     <?php if (isset($component)) { $__componentOriginal20d0f02a197ba5f09810c743e2b069f7 = $component; } ?>
@@ -240,7 +243,7 @@
                         </div>
                         <div class="home-offer-info">
                             <p class="store-eyebrow">Special offer</p>
-                            <h3><?php echo e($product->name); ?></h3>
+                            <h3><a href="<?php echo e(route('store.product.show', ['product' => $product->slug])); ?>"><?php echo e($product->name); ?></a></h3>
                             <p class="home-offer-description"><?php echo e($carouselSlides[$index]['description']); ?></p>
                             <p class="home-offer-price">₱<?php echo e(number_format($product->price, 0)); ?></p>
                             <p class="home-offer-stock"><?php echo e($availableStock); ?> in stock <span aria-hidden="true">·</span> 12% Philippine VAT included</p>

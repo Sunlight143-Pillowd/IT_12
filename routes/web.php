@@ -25,13 +25,14 @@ Route::get('/laptops', [HomeController::class, 'laptops'])->name('store.laptops'
 Route::get('/accessories', [HomeController::class, 'accessories'])->name('store.accessories');
 Route::get('/categories', [HomeController::class, 'categories'])->name('store.categories');
 Route::get('/categories/{categorySlug}', [HomeController::class, 'category'])->name('store.category');
+Route::get('/products/{product:slug}', [HomeController::class, 'showProduct'])->name('store.product.show');
 Route::get('/special-offers', [HomeController::class, 'specialOffers'])->name('store.special-offers');
 Route::get('/top-selling', [HomeController::class, 'topSelling'])->name('store.top-selling');
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('/checkout', [CartController::class, 'checkout'])->name('checkout.index');
 Route::post('/checkout', [CartController::class, 'placeOrder'])->name('checkout.place-order');
 Route::post('/cart/order', [CartController::class, 'placeOrder'])->name('cart.order');
-Route::post('/cart/{product}', [CartController::class, 'store'])->name('cart.items.store');
+Route::post('/cart/{product}', [CartController::class, 'store'])->middleware('auth')->name('cart.items.store');
 Route::put('/cart/{product}', [CartController::class, 'update'])->name('cart.items.update');
 Route::delete('/cart/{product}', [CartController::class, 'destroy'])->name('cart.items.destroy');
 Route::get('/build-pc', [PcBuildController::class, 'customerIndex'])->name('buildpc.customer');
@@ -48,12 +49,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dashboard/inventory/categories', [CategoryController::class, 'store'])->middleware('permission:inventory.manage')->name('inventory.categories.store');
     Route::patch('/dashboard/inventory/categories/{category}', [CategoryController::class, 'update'])->middleware('permission:inventory.manage')->name('inventory.categories.update');
     Route::post('/dashboard/inventory/categories/order', [CategoryController::class, 'reorder'])->middleware('permission:inventory.manage')->name('inventory.categories.reorder');
-    Route::delete('/dashboard/inventory/categories/{category}', [CategoryController::class, 'destroy'])->middleware('permission:inventory.manage')->name('inventory.categories.destroy');
+    Route::post('/dashboard/inventory/categories/{category}/archive', [CategoryController::class, 'archive'])->middleware('permission:inventory.manage')->name('inventory.categories.archive');
+    Route::post('/dashboard/inventory/categories/{category}/restore', [CategoryController::class, 'restore'])->middleware('permission:inventory.manage')->name('inventory.categories.restore');
     Route::post('/dashboard/inventory/categories/{categorySlug}/image', [CategoryController::class, 'uploadImage'])->middleware('permission:inventory.manage')->name('inventory.categories.image');
     Route::post('/dashboard/homepage-images/{imageKey}', [CategoryController::class, 'uploadHomepageImage'])->middleware('permission:inventory.manage')->name('homepage-images.upload');
     Route::get('/dashboard/inventory/products/{product}/edit', [InventoryController::class, 'edit'])->middleware('permission:inventory.manage')->name('inventory.products.edit');
     Route::post('/dashboard/inventory/products/{product}/image', [InventoryController::class, 'uploadFeaturedImage'])->middleware('permission:inventory.manage')->name('inventory.products.image');
     Route::patch('/dashboard/inventory/products/{product}', [InventoryController::class, 'updateProduct'])->middleware('permission:inventory.manage')->name('inventory.products.update');
+    Route::post('/dashboard/inventory/products/{product}/archive', [InventoryController::class, 'archiveProduct'])->middleware('permission:inventory.manage')->name('inventory.products.archive');
+    Route::post('/dashboard/inventory/products/{product}/restore', [InventoryController::class, 'restoreProduct'])->middleware('permission:inventory.manage')->name('inventory.products.restore');
 
     Route::get('/dashboard/stock-in', [StockInController::class, 'index'])->middleware('permission:stock_in.manage')->name('stock-in.index');
     Route::post('/dashboard/stock-in', [StockInController::class, 'store'])->middleware('permission:stock_in.manage')->name('stock-in.store');
@@ -67,6 +71,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dashboard/pos/checkout', [PosController::class, 'checkout'])->middleware('permission:sales.create')->name('pos.checkout');
 
     Route::get('/dashboard/quotations', [QuotationController::class, 'index'])->middleware('permission:quotations.manage')->name('quotation.index');
+    Route::get('/dashboard/quotations/create', [QuotationController::class, 'create'])->middleware('permission:quotations.manage')->name('quotation.create');
     Route::get('/dashboard/quotations/{quotation}', [QuotationController::class, 'show'])->middleware('permission:quotations.manage')->name('quotation.show');
     Route::get('/dashboard/quotations/{quotation}/builds', [QuotationController::class, 'builds'])->middleware('permission:quotations.manage')->name('quotation.builds');
     Route::post('/dashboard/quotations', [QuotationController::class, 'store'])->middleware('permission:quotations.manage')->name('quotation.store');
@@ -97,9 +102,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dashboard/warranty/cases', [WarrantyController::class, 'storeCase'])->middleware('permission:warranty.verify')->name('warranty.cases.store');
     Route::patch('/dashboard/warranty/cases/{serviceCase}', [WarrantyController::class, 'updateCase'])->middleware('permission:transactions.manage')->name('warranty.cases.update');
 
-    Route::get('/dashboard/employees', [EmployeeController::class, 'index'])->middleware('permission:employees.manage')->name('employees.index');
+    Route::get('/dashboard/employees', [EmployeeController::class, 'index'])->name('employees.index');
     Route::post('/dashboard/employees', [EmployeeController::class, 'store'])->middleware('permission:employees.manage')->name('employees.store');
     Route::patch('/dashboard/employees/{user}', [EmployeeController::class, 'update'])->middleware('permission:employees.manage')->name('employees.update');
+    Route::post('/dashboard/employees/{user}/archive', [EmployeeController::class, 'archive'])->name('employees.archive');
+    Route::post('/dashboard/employees/{user}/restore', [EmployeeController::class, 'restore'])->name('employees.restore');
     Route::get('/dashboard/roles', [RoleController::class, 'index'])->middleware('permission:employees.manage')->name('roles.index');
     Route::post('/dashboard/roles', [RoleController::class, 'store'])->middleware('permission:employees.manage')->name('roles.store');
     Route::patch('/dashboard/roles/{role}', [RoleController::class, 'update'])->middleware('permission:employees.manage')->name('roles.update');

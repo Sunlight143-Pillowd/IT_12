@@ -193,9 +193,9 @@
                                 ['warranty.verify', 'warranty.index', 'Warranty & Service', 'Verify coverage and update cases'],
                                 ['expenses.manage', 'expenses.index', 'Expenses', 'Record business expenses'],
                                 ['reports.view', 'reports.index', 'Reports', 'Generate period reports'],
-                                ['employees.manage', 'employees.index', 'Employees & Roles', 'Manage accounts and permissions'],
+                                ['staff.directory', 'employees.index', 'Staff Directory', 'View and maintain staff directory entries'],
                             ] as [$permission, $routeName, $title, $description])
-                                @if (Auth::user()->hasPermission($permission))
+                                @if ($permission === 'staff.directory' ? Auth::user()->is_active && Auth::user()->isEmployee() : Auth::user()->hasPermission($permission))
                                     <a href="{{ route($routeName) }}" class="rounded-lg border border-gray-200 bg-gray-50 p-4 transition hover:border-green-600 hover:bg-green-50">
                                         <p class="font-bold text-gray-900">{{ $title }}</p>
                                         <p class="text-sm text-gray-500">{{ $description }}</p>

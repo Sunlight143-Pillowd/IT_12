@@ -15,7 +15,7 @@ class CartWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_can_add_products_and_view_the_cart_total(): void
+    public function test_guest_sees_sign_in_prompt_and_cannot_add_products_to_the_cart(): void
     {
         $product = Product::factory()->create([
             'name' => 'Guest Cart Product',
@@ -32,23 +32,21 @@ class CartWorkflowTest extends TestCase
 
         $this->get(route('store.desktops'))
             ->assertSee('Guest Cart Product')
-            ->assertSee('Add to cart');
+            ->assertSee('Add to cart')
+            ->assertSee('aria-haspopup="dialog"', false)
+            ->assertSee('open-modal', false)
+            ->assertSee('Please sign in first to add products to your cart.')
+            ->assertSee(route('login'), false);
 
         $this->from(route('store.desktops'))->post(route('cart.items.store', $product), [
             'quantity' => 2,
             'price' => 1,
-        ])->assertRedirect(route('store.desktops'));
+        ])->assertRedirect(route('login'));
 
-        $this->assertSame([$product->id => 2], session('cart'));
-
-        $this->get(route('cart.index'))
-            ->assertOk()
-            ->assertSee('Guest Cart Product')
-            ->assertSee('₱2,500');
+        $this->assertSame([], session('cart', []));
 
         $this->get(route('home'))
-            ->assertSee('href="'.route('cart.index').'"', false)
-            ->assertSee('aria-label="Shopping cart, 2 items"', false)
+            ->assertDontSee('aria-label="Shopping cart', false)
             ->assertSee('Sign In')
             ->assertSee('Register');
     }
@@ -65,11 +63,15 @@ class CartWorkflowTest extends TestCase
             ->assertSee('One Click Product')
             ->assertSee('Add to cart')
             ->assertDontSee('Upload Photo')
-            ->assertSee('name="quantity" value="1"', false)
+            ->assertSee('aria-haspopup="dialog"', false)
             ->assertDontSee('Quantity')
             ->assertDontSee('Decrease quantity of One Click Product')
             ->assertDontSee('Increase quantity of One Click Product')
             ->assertDontSee('Remove One Click Product from cart');
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('store.desktops'))
+            ->assertSee('name="quantity" value="1"', false);
 
         $this->post(route('cart.items.store', $product))
             ->assertRedirect();
@@ -139,6 +141,7 @@ class CartWorkflowTest extends TestCase
             ->assertDontSee('Increase quantity of Gaming Laptop Quantity Test')
             ->assertSee('Add to cart');
 
+        $this->actingAs(User::factory()->create());
         $this->post(route('cart.items.store', $product))
             ->assertRedirect();
         $this->assertSame([$product->id => 1], session('cart'));
@@ -219,7 +222,7 @@ class CartWorkflowTest extends TestCase
     {
         $product = Product::factory()->create(['price' => 1000, 'stock_quantity' => 5]);
 
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->put(route('cart.items.update', $product), ['quantity' => 3])
             ->assertRedirect(route('cart.index'));
@@ -245,6 +248,7 @@ class CartWorkflowTest extends TestCase
     {
         $product = Product::factory()->create(['stock_quantity' => 2]);
 
+        $this->actingAs(User::factory()->create());
         $this->from(route('store.desktops'))
             ->post(route('cart.items.store', $product), ['quantity' => 3])
             ->assertRedirect(route('store.desktops'))
@@ -256,7 +260,7 @@ class CartWorkflowTest extends TestCase
     public function test_cart_does_not_update_to_a_quantity_above_available_stock(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->from(route('cart.index'))
             ->put(route('cart.items.update', $product), ['quantity' => 3])
@@ -297,7 +301,7 @@ class CartWorkflowTest extends TestCase
             'price' => 1250,
             'stock_quantity' => 4,
         ]);
-        $this->post(route('cart.items.store', $product), ['quantity' => 2]);
+        $this->withSession(['cart' => [$product->id => 2]]);
 
         $this->get(route('cart.index'))
             ->assertSee('Proceed to checkout');
@@ -339,7 +343,7 @@ class CartWorkflowTest extends TestCase
             'price' => 1250,
             'stock_quantity' => 2,
         ]);
-        $this->post(route('cart.items.store', $product), ['quantity' => 2]);
+        $this->withSession(['cart' => [$product->id => 2]]);
 
         $this->get(route('checkout.index'))
             ->assertSee('Your order')
@@ -366,7 +370,7 @@ class CartWorkflowTest extends TestCase
     public function test_checkout_rejects_non_cash_payment_for_home_delivery(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->from(route('checkout.index'))->post(route('checkout.place-order'), [
             'first_name' => 'Outside',
@@ -388,7 +392,7 @@ class CartWorkflowTest extends TestCase
     public function test_checkout_place_order_saves_contact_details_and_order_items_for_pickup(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->post(route('checkout.place-order'), [
             'first_name' => 'Checkout',
@@ -429,7 +433,7 @@ class CartWorkflowTest extends TestCase
     public function test_checkout_requires_a_shipping_address_when_delivery_is_selected(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->from(route('checkout.index'))->post(route('checkout.place-order'), [
             'first_name' => 'Checkout',
@@ -449,7 +453,7 @@ class CartWorkflowTest extends TestCase
     public function test_checkout_saves_a_shipping_address_when_delivery_is_selected(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->post(route('checkout.place-order'), [
             'first_name' => 'Delivery',
@@ -483,7 +487,7 @@ class CartWorkflowTest extends TestCase
     public function test_checkout_saves_payment_and_delivery_preferences(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->post(route('cart.order'), [
             'customer_name' => 'Delivery Customer',
@@ -513,7 +517,7 @@ class CartWorkflowTest extends TestCase
     public function test_home_delivery_requires_staff_to_confirm_shipping_fee(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->post(route('cart.order'), [
             'customer_name' => 'Davao Delivery Customer',
@@ -535,7 +539,7 @@ class CartWorkflowTest extends TestCase
     public function test_pickup_orders_cannot_include_a_delivery_shipping_zone(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->from(route('cart.index'))->post(route('cart.order'), [
             'customer_name' => 'Pickup Customer',
@@ -552,7 +556,7 @@ class CartWorkflowTest extends TestCase
     public function test_home_delivery_order_requires_staff_to_confirm_shipping_before_acceptance(): void
     {
         $product = Product::factory()->create(['price' => 500, 'stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
         $this->post(route('cart.order'), [
             'customer_name' => 'Outside Davao Customer',
             'customer_email' => 'outside@example.com',
@@ -613,7 +617,7 @@ class CartWorkflowTest extends TestCase
     {
         $customer = User::factory()->create();
         $product = Product::factory()->create(['stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->actingAs($customer)->post(route('cart.items.store', $product));
 
         $this->actingAs($customer)->post(route('cart.order'), [
             'customer_name' => $customer->name,
@@ -645,7 +649,7 @@ class CartWorkflowTest extends TestCase
     {
         $customer = User::factory()->create();
         $product = Product::factory()->create(['stock_quantity' => 2]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
         $this->post(route('cart.order'), [
             'customer_name' => $customer->name,
             'customer_email' => strtoupper($customer->email),
@@ -677,7 +681,7 @@ class CartWorkflowTest extends TestCase
     public function test_order_requires_customer_name_and_rejects_invalid_email(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->from(route('cart.index'))->post(route('cart.order'), [
             'customer_name' => '',
@@ -691,7 +695,7 @@ class CartWorkflowTest extends TestCase
     public function test_checkout_succeeds_without_an_email_address(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
-        $this->post(route('cart.items.store', $product));
+        $this->withSession(['cart' => [$product->id => 1]]);
 
         $this->get(route('checkout.index'))
             ->assertSee('(optional)')
