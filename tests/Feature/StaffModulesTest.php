@@ -251,11 +251,4 @@ class StaffModulesTest extends TestCase
             ->assertSee('1,800.00')
             ->assertSee('₱50.00');
     }
-
-    private function userWithRole(string $slug): User
-    {
-        $role = Role::query()->where('slug', $slug)->firstOrFail();
-
-        return User::factory()->create(['role_id' => $role->id]);
-    }
 }

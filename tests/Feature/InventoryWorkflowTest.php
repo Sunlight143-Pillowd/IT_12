@@ -207,7 +207,7 @@ class InventoryWorkflowTest extends TestCase
 
     public function test_inventory_stock_sorting_respects_search_and_low_stock_status(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         Product::factory()->create([
             'name' => 'Stock Sort Low',
             'category' => 'Sorting Test',
@@ -301,7 +301,7 @@ class InventoryWorkflowTest extends TestCase
     public function test_supplier_delivery_uploads_proof_records_units_and_increments_stock(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::factory()->create([
             'name' => 'Serial Keyboard',
             'requires_serial' => true,
@@ -365,7 +365,7 @@ class InventoryWorkflowTest extends TestCase
 
     public function test_serial_count_mismatch_does_not_record_delivery_or_change_stock(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::factory()->create(['requires_serial' => true]);
 
         $response = $this->actingAs($user)->from(route('stock-in.index'))->post(route('stock-in.store'), [
@@ -391,7 +391,7 @@ class InventoryWorkflowTest extends TestCase
     public function test_stock_in_delivery_can_be_edited_and_reconciles_stock_and_serial_units(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::factory()->create([
             'name' => 'Serial Keyboard',
             'requires_serial' => true,
@@ -483,7 +483,7 @@ class InventoryWorkflowTest extends TestCase
 
     public function test_delivery_with_sold_units_allows_metadata_edits_but_locks_item_changes(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::factory()->create(['requires_serial' => true, 'stock_quantity' => 1]);
         $stockIn = StockIn::factory()->create(['employee_id' => $user->id]);
         $item = $stockIn->items()->create([
@@ -536,7 +536,7 @@ class InventoryWorkflowTest extends TestCase
     public function test_inventory_product_can_be_edited_with_product_and_before_after_photos(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::factory()->create([
             'name' => 'Old Keyboard',
             'stock_quantity' => 4,
@@ -572,7 +572,7 @@ class InventoryWorkflowTest extends TestCase
 
     public function test_pos_sale_assigns_the_selected_unit_and_receipt_shows_serial_and_warranty(): void
     {
-        $user = User::factory()->create();
+        $user = $this->userWithRole('owner');
         $product = Product::factory()->create([
             'name' => 'Serialized Monitor',
             'requires_serial' => true,
@@ -591,6 +591,7 @@ class InventoryWorkflowTest extends TestCase
             'product_id' => $product->id,
             'serial_number' => 'MON-36001',
             'warranty_months' => 36,
+            'warranty_ends_at' => '2029-12-16',
             'status' => 'in_stock',
         ]);
 
@@ -601,7 +602,9 @@ class InventoryWorkflowTest extends TestCase
                 'quantity' => 1,
                 'serial_numbers' => ['MON-36001'],
             ]]),
-        ])->assertRedirect(route('pos.index'));
+            'payment_method' => 'cash',
+            'payment_amount' => $product->price,
+        ])->assertRedirectContains('/dashboard/pos/receipts/');
 
         $sale = Sale::with('items.units')->firstOrFail();
         $this->assertSame('Named Customer', $sale->customer_name);
@@ -609,24 +612,46 @@ class InventoryWorkflowTest extends TestCase
         $this->assertSame($sale->items->first()->id, $unit->fresh()->sale_item_id);
         $this->assertSame(0, $product->fresh()->stock_quantity);
 
-        $receipt = $this->actingAs($user)->get(route('pos.index'));
+        $receipt = $this->actingAs($user)->get(route('pos.receipt', $sale));
         $receipt->assertOk();
         $receipt->assertSee('MON-36001');
-        $receipt->assertSee('36 months');
+        $receipt->assertSee('Warranty through: Dec 16, 2029');
     }
 
-    public function test_pos_rejects_a_sale_without_a_customer_name(): void
+    public function test_pos_records_a_walk_in_sale_without_a_customer_name(): void
     {
-        $user = User::factory()->create();
-        $product = Product::factory()->create(['stock_quantity' => 1]);
+        $user = $this->userWithRole('owner');
+        $product = Product::factory()->create(['stock_quantity' => 1, 'requires_serial' => false]);
+
+        $response = $this->actingAs($user)->from(route('pos.index'))->post(route('pos.checkout'), [
+            'cart_json' => json_encode([[
+                'product_id' => $product->id,
+                'quantity' => 1,
+            ]]),
+            'payment_method' => 'cash',
+            'payment_amount' => $product->price,
+        ])->assertSessionHasNoErrors();
+
+        $sale = Sale::firstOrFail();
+        $response->assertRedirect(route('pos.receipt', $sale));
+        $this->assertNull($sale->customer_name);
+        $this->assertSame(0, $product->fresh()->stock_quantity);
+    }
+
+    public function test_pos_rejects_cash_that_does_not_cover_the_total(): void
+    {
+        $user = $this->userWithRole('owner');
+        $product = Product::factory()->create(['stock_quantity' => 1, 'price' => 1000, 'requires_serial' => false]);
 
         $this->actingAs($user)->from(route('pos.index'))->post(route('pos.checkout'), [
             'cart_json' => json_encode([[
                 'product_id' => $product->id,
                 'quantity' => 1,
             ]]),
+            'payment_method' => 'cash',
+            'payment_amount' => 999,
         ])->assertRedirect(route('pos.index'))
-            ->assertSessionHasErrors('customer_name');
+            ->assertSessionHasErrors('payment_amount');
 
         $this->assertDatabaseCount('sales', 0);
         $this->assertSame(1, $product->fresh()->stock_quantity);

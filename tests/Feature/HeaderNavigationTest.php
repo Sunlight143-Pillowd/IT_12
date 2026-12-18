@@ -26,6 +26,6 @@ class HeaderNavigationTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertStringContainsString('DESKTOPS', $output);
-        $this->assertMatchesRegularExpression('/DESKTOPS.*text-purple-600|text-purple-600.*DESKTOPS/s', $output);
+        $this->assertMatchesRegularExpression('/text-green-600"[^>]*>DESKTOPS/', $output);
     }
 }
