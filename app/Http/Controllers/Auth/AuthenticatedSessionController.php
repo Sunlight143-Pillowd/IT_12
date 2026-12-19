@@ -27,6 +27,10 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+        $request->session()->put(
+            'cart',
+            $request->user()->cartItems()->pluck('quantity', 'product_id')->all(),
+        );
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

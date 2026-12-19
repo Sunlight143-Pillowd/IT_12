@@ -193,6 +193,9 @@
                         </tbody>
                     </table>
                 </div>
+                <?php if($stockIns->hasPages()): ?>
+                    <div class="border-t border-gray-100 px-5 py-3"><?php echo e($stockIns->links()); ?></div>
+                <?php endif; ?>
             </section>
         </div>
     </div>

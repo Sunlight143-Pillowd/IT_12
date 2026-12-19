@@ -57,9 +57,8 @@ class InventoryController extends Controller
             ? $stockSort
             : 'name';
 
-        $products = Product::query()
+        $productsQuery = Product::query()
             ->where('is_active', $productStatus === 'active')
-            ->with('stockInItems.stockIn')
             ->when($selectedCategory !== '' && $selectedCategory !== 'all', function ($query) use ($selectedCategory) {
                 $query->where('category', $selectedCategory);
             })
@@ -70,12 +69,20 @@ class InventoryController extends Controller
                         ->orWhere('type', 'like', '%'.$search.'%')
                         ->orWhere('category', 'like', '%'.$search.'%');
                 });
-            })
+            });
+
+        $productSummary = (clone $productsQuery)
+            ->selectRaw('COUNT(*) as total_products, COALESCE(SUM(stock_quantity), 0) as units_on_hand, COALESCE(SUM(CASE WHEN stock_quantity <= low_stock_threshold THEN 1 ELSE 0 END), 0) as low_stock_count, COALESCE(SUM(CASE WHEN stock_quantity <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
+            ->first();
+
+        $products = $productsQuery
+            ->with('stockInItems.stockIn')
             ->orderByRaw('CASE WHEN stock_quantity <= low_stock_threshold THEN 0 ELSE 1 END')
             ->when($stockSort === 'ascending', fn ($query) => $query->orderBy('stock_quantity')->orderBy('name'))
             ->when($stockSort === 'descending', fn ($query) => $query->orderByDesc('stock_quantity')->orderBy('name'))
             ->when($stockSort === 'name', fn ($query) => $query->orderBy('type')->orderBy('name'))
-            ->get();
+            ->paginate(5)
+            ->withQueryString();
 
         $categoryRecords = Category::query()
             ->where('is_active', $categoryStatus === 'active')
@@ -86,6 +93,7 @@ class InventoryController extends Controller
 
         return view('inventory', [
             'products' => $products,
+            'productSummary' => $productSummary,
             'categories' => $categories,
             'categoryRecords' => $categoryRecords,
             'categoryStatus' => $categoryStatus,

@@ -45,7 +45,7 @@ class CartController extends Controller
      */
     private function cartItems(): Collection
     {
-        $cart = session()->get('cart', []);
+        $cart = $this->currentCart();
         $products = Product::query()
             ->whereIn('id', array_keys($cart))
             ->get()
@@ -79,7 +79,7 @@ class CartController extends Controller
             'quantity' => ['sometimes', 'integer', 'min:1'],
         ]);
 
-        $cart = session()->get('cart', []);
+        $cart = $this->currentCart();
         $quantity = (int) ($validated['quantity'] ?? 1);
         $availableStock = $product->availableStock();
 
@@ -90,14 +90,14 @@ class CartController extends Controller
         }
 
         $cart[$product->id] = (int) ($cart[$product->id] ?? 0) + $quantity;
-        session()->put('cart', $cart);
+        $this->saveCart($cart);
 
         return back()->with('status', 'Product added to your cart.');
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
-        $cart = session()->get('cart', []);
+        $cart = $this->currentCart();
         abort_unless(array_key_exists($product->id, $cart), 404);
         abort_unless($product->is_active, 404);
 
@@ -106,16 +106,16 @@ class CartController extends Controller
         ]);
 
         $cart[$product->id] = (int) $validated['quantity'];
-        session()->put('cart', $cart);
+        $this->saveCart($cart);
 
         return redirect()->route('cart.index')->with('status', 'Cart quantity updated.');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
-        $cart = session()->get('cart', []);
+        $cart = $this->currentCart();
         unset($cart[$product->id]);
-        session()->put('cart', $cart);
+        $this->saveCart($cart);
 
         return redirect()->route('cart.index')->with('status', 'Product removed from your cart.');
     }
@@ -156,7 +156,7 @@ class CartController extends Controller
             'shipping_distance_km' => ['prohibited', 'nullable', 'numeric'],
         ]);
 
-        $cart = session()->get('cart', []);
+        $cart = $this->currentCart();
 
         if ($cart === []) {
             return redirect()->route('cart.index')->withErrors([
@@ -252,7 +252,7 @@ class CartController extends Controller
             return $order;
         });
 
-        session()->forget('cart');
+        $this->saveCart([]);
 
         $status = 'Order #'.$order->id.' placed successfully. It is pending staff confirmation.';
 
@@ -261,5 +261,46 @@ class CartController extends Controller
         }
 
         return redirect()->route('cart.index')->with('status', $status);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function currentCart(): array
+    {
+        $cart = session()->get('cart', []);
+        $user = auth()->user();
+
+        if (! $user) {
+            return $cart;
+        }
+
+        $savedCart = $user->cartItems()->pluck('quantity', 'product_id')->all();
+        session()->put('cart', $savedCart);
+
+        return $savedCart;
+    }
+
+    /**
+     * @param  array<int|string, int>  $cart
+     */
+    private function saveCart(array $cart): void
+    {
+        $user = auth()->user();
+
+        if ($user) {
+            DB::transaction(function () use ($cart, $user): void {
+                $user->cartItems()->delete();
+
+                foreach ($cart as $productId => $quantity) {
+                    $user->cartItems()->create([
+                        'product_id' => (int) $productId,
+                        'quantity' => (int) $quantity,
+                    ]);
+                }
+            });
+        }
+
+        session()->put('cart', $cart);
     }
 }

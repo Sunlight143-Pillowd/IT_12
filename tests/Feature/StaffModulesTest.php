@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\Role;
 use App\Models\Sale;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -250,5 +251,76 @@ class StaffModulesTest extends TestCase
             ->assertSee('Utilities')
             ->assertSee('1,800.00')
             ->assertSee('₱50.00');
+    }
+
+    public function test_supplier_directory_shows_three_suppliers_per_page(): void
+    {
+        $owner = $this->userWithRole('owner');
+
+        for ($number = 1; $number <= 4; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            Supplier::factory()->create(['name' => 'Pagination Supplier '.$label]);
+        }
+
+        $firstPage = $this->actingAs($owner)->get(route('suppliers.index'));
+
+        $firstPage->assertViewHas('suppliers', fn ($suppliers): bool => $suppliers->perPage() === 3);
+        $firstPage->assertSee('Pagination Supplier 01')
+            ->assertSee('Pagination Supplier 03')
+            ->assertDontSee('Pagination Supplier 04');
+
+        $this->actingAs($owner)
+            ->get(route('suppliers.index', ['page' => 2]))
+            ->assertSee('Pagination Supplier 04');
+    }
+
+    public function test_recent_expenses_shows_five_records_per_page(): void
+    {
+        $owner = $this->userWithRole('owner');
+
+        for ($number = 1; $number <= 6; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $expenseDate = today()->subDays($number);
+
+            Expense::factory()->create([
+                'recorded_by' => $owner->id,
+                'type' => 'Pagination Expense '.$label,
+                'expense_date' => $expenseDate,
+                'created_at' => $expenseDate,
+                'updated_at' => $expenseDate,
+            ]);
+        }
+
+        $firstPage = $this->actingAs($owner)->get(route('expenses.index'));
+
+        $firstPage->assertViewHas('expenses', fn ($expenses): bool => $expenses->perPage() === 5);
+        $firstPage->assertSee('Pagination Expense 01')
+            ->assertSee('Pagination Expense 05')
+            ->assertDontSee('Pagination Expense 06');
+
+        $this->actingAs($owner)
+            ->get(route('expenses.index', ['page' => 2]))
+            ->assertSee('Pagination Expense 06');
+    }
+
+    public function test_staff_directory_shows_five_members_per_page(): void
+    {
+        $owner = $this->userWithRole('owner', ['name' => 'ZZZ Owner']);
+
+        for ($number = 1; $number <= 6; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $this->userWithRole('cashier', ['name' => 'Staff '.$label]);
+        }
+
+        $firstPage = $this->actingAs($owner)->get(route('employees.index'));
+
+        $firstPage->assertViewHas('employees', fn ($employees): bool => $employees->perPage() === 5);
+        $firstPage->assertSee('Staff 01')
+            ->assertSee('Staff 05')
+            ->assertDontSee('Staff 06');
+
+        $this->actingAs($owner)
+            ->get(route('employees.index', ['page' => 2]))
+            ->assertSee('Staff 06');
     }
 }

@@ -41,6 +41,28 @@ class InventoryWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_stock_overview_shows_five_products_per_page_and_keeps_filtered_totals(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+
+        for ($number = 1; $number <= 6; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            Product::factory()->create(['name' => 'Pagination Product '.$label]);
+        }
+
+        $firstPage = $this->actingAs($admin)->get(route('inventory.index'));
+
+        $firstPage->assertViewHas('products', fn ($products): bool => $products->perPage() === 5);
+        $firstPage->assertViewHas('productSummary', fn ($summary): bool => (int) $summary->total_products === 6);
+        $firstPage->assertSee('Pagination Product 01')
+            ->assertSee('Pagination Product 05')
+            ->assertDontSee('Pagination Product 06');
+
+        $this->actingAs($admin)
+            ->get(route('inventory.index', ['page' => 2]))
+            ->assertSee('Pagination Product 06');
+    }
+
     public function test_inventory_categories_use_editable_text_fields_and_save_custom_names(): void
     {
         $user = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);

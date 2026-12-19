@@ -23,7 +23,7 @@
         ['warranty.verify', 'warranty.index', 'Warranty & Service'],
         ['expenses.manage', 'expenses.index', 'Expenses'],
         ['reports.view', 'reports.index', 'Reports'],
-        ['employees.manage', 'employees.index', 'Employees & Roles'],
+        ['staff.directory', 'employees.index', 'Staff Directory'],
     ];
 ?>
 
@@ -245,8 +245,9 @@
     <?php if($account?->isEmployee()): ?>
         <nav aria-label="Back office" class="store-staff-navigation store-staff-navigation-single">
             <div class="store-container store-staff-links">
-                <a href="<?php echo e(route('home')); ?>" class="store-brand-link" aria-label="Computer Boss Davao home">
-                    <?php if (isset($component)) { $__componentOriginal8892e718f3d0d7a916180885c6f012e7 = $component; } ?>
+                <?php if($account->isAdmin()): ?>
+                    <span class="store-brand-link" role="img" aria-label="Computer Boss Davao">
+                        <?php if (isset($component)) { $__componentOriginal8892e718f3d0d7a916180885c6f012e7 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8892e718f3d0d7a916180885c6f012e7 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.application-logo','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('application-logo'); ?>
@@ -266,10 +267,34 @@
 <?php $component = $__componentOriginal8892e718f3d0d7a916180885c6f012e7; ?>
 <?php unset($__componentOriginal8892e718f3d0d7a916180885c6f012e7); ?>
 <?php endif; ?>
-                </a>
+                    </span>
+                <?php else: ?>
+                    <a href="<?php echo e(route('home')); ?>" class="store-brand-link" aria-label="Computer Boss Davao home">
+                        <?php if (isset($component)) { $__componentOriginal8892e718f3d0d7a916180885c6f012e7 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8892e718f3d0d7a916180885c6f012e7 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.application-logo','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('application-logo'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal8892e718f3d0d7a916180885c6f012e7)): ?>
+<?php $attributes = $__attributesOriginal8892e718f3d0d7a916180885c6f012e7; ?>
+<?php unset($__attributesOriginal8892e718f3d0d7a916180885c6f012e7); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal8892e718f3d0d7a916180885c6f012e7)): ?>
+<?php $component = $__componentOriginal8892e718f3d0d7a916180885c6f012e7; ?>
+<?php unset($__componentOriginal8892e718f3d0d7a916180885c6f012e7); ?>
+<?php endif; ?>
+                    </a>
+                <?php endif; ?>
                 <a href="<?php echo e(route('dashboard')); ?>" <?php if(request()->routeIs('dashboard')): ?> aria-current="page" <?php endif; ?>>Dashboard</a>
                 <?php $__currentLoopData = $staffLinks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$permission, $routeName, $label]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <?php if($account->hasPermission($permission)): ?>
+                    <?php if($permission === 'staff.directory' ? $account->is_active && $account->isEmployee() : $account->hasPermission($permission)): ?>
                         <a href="<?php echo e(route($routeName)); ?>" <?php if(request()->routeIs(Str::before($routeName, '.').'.*') && ! request()->routeIs('buildpc.customer*')): ?> aria-current="true" <?php endif; ?>><?php echo e($label); ?></a>
                     <?php endif; ?>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>

@@ -11,7 +11,12 @@ class ExpenseController extends Controller
 {
     public function index(): View
     {
-        $expenses = Expense::query()->with('recorder')->latest('expense_date')->latest()->limit(100)->get();
+        $expenses = Expense::query()
+            ->with('recorder')
+            ->latest('expense_date')
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
 
         return view('expenses', compact('expenses'));
     }

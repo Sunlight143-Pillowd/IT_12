@@ -162,6 +162,36 @@ class QuotationWorkflowTest extends TestCase
             ->assertDontSee('Different Customer');
     }
 
+    public function test_quotation_list_shows_five_records_per_page_and_preserves_search(): void
+    {
+        $employee = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);
+
+        for ($number = 1; $number <= 6; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $createdAt = now()->subDays($number);
+
+            Quotation::create([
+                'employee_id' => $employee->id,
+                'customer_name' => 'Pagination Customer '.$label,
+                'total_amount' => 1000,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+        }
+
+        $firstPage = $this->actingAs($employee)->get(route('quotation.index', ['search' => 'Pagination']));
+
+        $firstPage->assertViewHas('quotations', fn ($quotations): bool => $quotations->perPage() === 5);
+        $firstPage->assertSee('Pagination Customer 01')
+            ->assertSee('Pagination Customer 05')
+            ->assertDontSee('Pagination Customer 06')
+            ->assertSee('search=Pagination', false);
+
+        $this->actingAs($employee)
+            ->get(route('quotation.index', ['search' => 'Pagination', 'page' => 2]))
+            ->assertSee('Pagination Customer 06');
+    }
+
     public function test_quotation_search_rejects_non_string_queries(): void
     {
         $employee = User::factory()->create(['email' => 'employee@davaobosscomputer.com']);

@@ -58,7 +58,7 @@
     </section>
 </div>
 
-<?php if (! $__env->hasRenderedOnce('2fb35156-c5ad-493e-b5c4-d1bb4f0754ee')): $__env->markAsRenderedOnce('2fb35156-c5ad-493e-b5c4-d1bb4f0754ee');
+<?php if (! $__env->hasRenderedOnce('221aa35c-863c-40af-a87b-9408653fd6c1')): $__env->markAsRenderedOnce('221aa35c-863c-40af-a87b-9408653fd6c1');
 $__env->startPush('scripts'); ?>
     <script>
         window.shoppingAssistant = window.shoppingAssistant || function () {

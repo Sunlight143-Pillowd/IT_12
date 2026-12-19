@@ -104,10 +104,13 @@
         <div class="store-product-grid">
             <?php $__empty_1 = true; $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <?php ($availableStock = $product->availableStock()); ?>
+                <?php ($productDetailsUrl = route('store.product.show', ['product' => $product->slug])); ?>
                 <article class="store-product-card" x-data="{ preview: null }">
                     <div class="store-product-media">
                         <?php if($product->image_path): ?>
-                            <img src="<?php echo e(asset('storage/'.$product->image_path)); ?>" alt="<?php echo e($product->name); ?>" loading="lazy">
+                            <a href="<?php echo e($productDetailsUrl); ?>" aria-label="View <?php echo e($product->name); ?> details">
+                                <img src="<?php echo e(asset('storage/'.$product->image_path)); ?>" alt="<?php echo e($product->name); ?>" loading="lazy">
+                            </a>
                         <?php else: ?>
                             <template x-if="preview">
                                 <img :src="preview" alt="<?php echo e($product->name); ?>">
@@ -149,7 +152,7 @@
                         <?php endif; ?>
                     </div>
                     <div class="store-product-body">
-                        <h2><?php echo e($product->name); ?></h2>
+                        <h2><a href="<?php echo e($productDetailsUrl); ?>"><?php echo e($product->name); ?></a></h2>
                         <?php if(filled($product->description)): ?>
                             <p><?php echo e($product->description); ?></p>
                         <?php endif; ?>

@@ -107,6 +107,9 @@
                         <p class="p-5 text-sm text-gray-500">{{ $status === 'active' ? 'No active employee accounts.' : 'No removed employee accounts.' }}</p>
                     @endforelse
                 </div>
+                @if ($employees->hasPages())
+                    <div class="border-t border-gray-100 px-5 py-3">{{ $employees->links() }}</div>
+                @endif
             </section>
         </div>
     </div>

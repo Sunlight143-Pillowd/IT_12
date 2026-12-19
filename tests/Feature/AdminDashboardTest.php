@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\PcBuild;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\StockIn;
 use App\Models\StockReservation;
 use App\Models\StoreOrder;
 use App\Models\User;
@@ -30,6 +31,7 @@ class AdminDashboardTest extends TestCase
         $response->assertOk();
         $response->assertSee('Admin Dashboard');
         $response->assertSee('Site Admin');
+        $response->assertDontSee('Go back to Main Dashboard');
         $response->assertSee('Admin Dashboard');
         $response->assertSee('Log Out');
         $response->assertDontSee('Control your store from one dashboard.');
@@ -87,6 +89,82 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Pending dashboard order')
             ->assertSee('PC-DASHBOARD-REQUEST')
             ->assertSee('CPU: Custom processor');
+    }
+
+    public function test_admin_dashboard_panels_paginate_independently_at_their_requested_limits(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+        $customer = User::factory()->create();
+
+        for ($number = 1; $number <= 4; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $createdAt = now()->subMinutes($number);
+
+            StoreOrder::create([
+                'customer_name' => 'Dashboard Order '.$label,
+                'customer_email' => 'dashboard-order-'.$label.'@example.com',
+                'total_amount' => 1000,
+                'status' => 'pending',
+                'payment_method' => 'cash',
+                'fulfillment_method' => 'pickup',
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+            PcBuild::create([
+                'build_number' => 'DB-PAGE-'.$label,
+                'customer_name' => 'Dashboard Build '.$label,
+                'customer_email' => $customer->email,
+                'user_id' => $customer->id,
+                'status' => 'pending',
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+        }
+
+        for ($number = 1; $number <= 6; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $createdAt = now()->subMinutes($number);
+
+            Sale::create([
+                'employee_id' => $admin->id,
+                'customer_name' => 'Dashboard Sale '.$label,
+                'total_amount' => 1000,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+            StockIn::factory()->create([
+                'employee_id' => $admin->id,
+                'supplier_name' => 'Dashboard Supplier '.$label,
+                'invoice_number' => 'DB-INVOICE-'.$label,
+                'received_at' => $createdAt,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+        }
+
+        $dashboard = $this->actingAs($admin)->get(route('dashboard'));
+
+        $dashboard->assertViewHas('storeOrders', fn ($orders): bool => $orders->perPage() === 3);
+        $dashboard->assertViewHas('recentCustomerBuilds', fn ($builds): bool => $builds->perPage() === 3);
+        $dashboard->assertViewHas('recentSales', fn ($sales): bool => $sales->perPage() === 5);
+        $dashboard->assertViewHas('recentStockIns', fn ($stockIns): bool => $stockIns->perPage() === 5);
+        $dashboard->assertSee('Dashboard Order 01')->assertSee('Dashboard Order 03')->assertDontSee('Dashboard Order 04');
+        $dashboard->assertSee('Dashboard Build 01')->assertSee('Dashboard Build 03')->assertDontSee('Dashboard Build 04');
+        $dashboard->assertSee('Dashboard Sale 01')->assertSee('Dashboard Sale 05')->assertDontSee('Dashboard Sale 06');
+        $dashboard->assertSee('DB-INVOICE-01')->assertSee('DB-INVOICE-05')->assertDontSee('DB-INVOICE-06');
+
+        $this->actingAs($admin)
+            ->get(route('dashboard', ['customer_orders_page' => 2]))
+            ->assertSee('Dashboard Order 04');
+        $this->actingAs($admin)
+            ->get(route('dashboard', ['customer_build_requests_page' => 2]))
+            ->assertSee('Dashboard Build 04');
+        $this->actingAs($admin)
+            ->get(route('dashboard', ['recent_sales_page' => 2]))
+            ->assertSee('Dashboard Sale 06');
+        $this->actingAs($admin)
+            ->get(route('dashboard', ['stock_in_transactions_page' => 2]))
+            ->assertSee('DB-INVOICE-06');
     }
 
     public function test_customer_build_management_displays_registered_customer_phone_below_email(): void
@@ -318,6 +396,36 @@ class AdminDashboardTest extends TestCase
             $this->assertGreaterThan($previousPosition, $position, "{$label} should appear in the requested navigation order.");
             $previousPosition = $position;
         }
+    }
+
+    public function test_admin_brand_logo_is_not_a_home_link_in_back_office_navigation(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin@davaobosscomputer.com',
+        ]);
+
+        $content = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
+        $navigationStart = strpos($content, 'aria-label="Back office"');
+        $navigationEnd = strpos($content, '</nav>', $navigationStart);
+
+        $this->assertNotFalse($navigationStart);
+        $this->assertNotFalse($navigationEnd);
+
+        $navigation = substr($content, $navigationStart, $navigationEnd - $navigationStart);
+        $this->assertStringContainsString('COMPUTER BOSS', $navigation);
+        $this->assertStringNotContainsString('href="'.route('home').'"', $navigation);
+    }
+
+    public function test_non_admin_employee_can_return_to_the_store_from_the_dashboard(): void
+    {
+        $employee = User::factory()->create([
+            'email' => 'employee@davaobosscomputer.com',
+        ]);
+
+        $content = $this->actingAs($employee)->get(route('dashboard'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('Go back to Main Dashboard', $content);
+        $this->assertStringContainsString('href="'.route('home').'" class="store-brand-link"', $content);
     }
 
     public function test_customer_navigation_includes_my_orders_and_cart_in_the_navbar(): void

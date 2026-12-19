@@ -76,6 +76,9 @@
                         <p class="p-5 text-sm text-gray-500">No suppliers have been added.</p>
                     <?php endif; ?>
                 </div>
+                <?php if($suppliers->hasPages()): ?>
+                    <div class="border-t border-gray-100 px-5 py-3"><?php echo e($suppliers->links()); ?></div>
+                <?php endif; ?>
             </section>
         </div>
     </div>

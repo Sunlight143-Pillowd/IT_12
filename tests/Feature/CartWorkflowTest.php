@@ -218,6 +218,55 @@ class CartWorkflowTest extends TestCase
             ->assertSee('₱214.29');
     }
 
+    public function test_customer_cart_is_saved_across_logouts_and_is_not_shared(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Persistent Cart Product',
+            'stock_quantity' => 4,
+        ]);
+        $customer = User::factory()->create();
+        $otherCustomer = User::factory()->create();
+
+        $this->post(route('login'), [
+            'email' => $customer->email,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->post(route('cart.items.store', $product))->assertRedirect();
+
+        $this->assertDatabaseHas('cart_items', [
+            'user_id' => $customer->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ]);
+
+        $this->post(route('logout'))->assertRedirect('/');
+        $this->assertGuest();
+        $this->post(route('login'), [
+            'email' => $otherCustomer->email,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($otherCustomer);
+        $this->assertDatabaseMissing('cart_items', [
+            'user_id' => $otherCustomer->id,
+            'product_id' => $product->id,
+        ]);
+
+        $this->get(route('cart.index'))
+            ->assertDontSee('Persistent Cart Product')
+            ->assertSessionHas('cart', []);
+
+        $this->post(route('logout'))->assertRedirect('/');
+        $this->post(route('login'), [
+            'email' => $customer->email,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->get(route('cart.index'))
+            ->assertSee('Persistent Cart Product')
+            ->assertSessionHas('cart', [$product->id => 1]);
+    }
+
     public function test_guest_can_update_cart_quantity_and_remove_a_product(): void
     {
         $product = Product::factory()->create(['price' => 1000, 'stock_quantity' => 5]);
@@ -630,6 +679,10 @@ class CartWorkflowTest extends TestCase
             'customer_email' => $customer->email,
             'status' => 'pending',
         ]);
+        $this->assertDatabaseMissing('cart_items', [
+            'user_id' => $customer->id,
+            'product_id' => $product->id,
+        ]);
 
         $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
         $order = StoreOrder::query()->firstOrFail();
@@ -660,6 +713,30 @@ class CartWorkflowTest extends TestCase
             ->assertSee('Order #1')
             ->assertSee($product->name.' × 1')
             ->assertSee('Pending');
+    }
+
+    public function test_customer_store_orders_are_limited_to_three_per_page(): void
+    {
+        $customer = User::factory()->create();
+
+        foreach (range(1, 4) as $number) {
+            StoreOrder::create([
+                'user_id' => $customer->id,
+                'customer_name' => $customer->name,
+                'customer_email' => $customer->email,
+                'total_amount' => 1000,
+                'status' => 'pending',
+            ]);
+        }
+
+        $ordersPage = $this->actingAs($customer)->get(route('dashboard'))->assertOk();
+        $this->assertSame(3, substr_count($ordersPage->getContent(), 'Order #'));
+        $ordersPage
+            ->assertSee('4 order(s)')
+            ->assertSee('my_store_orders_page=2', false);
+
+        $ordersPageTwo = $this->get(route('dashboard', ['my_store_orders_page' => 2]))->assertOk();
+        $this->assertSame(1, substr_count($ordersPageTwo->getContent(), 'Order #'));
     }
 
     public function test_order_is_not_created_when_stock_is_no_longer_available(): void

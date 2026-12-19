@@ -56,6 +56,9 @@
                         </tbody>
                     </table>
                 </div>
+                @if ($expenses->hasPages())
+                    <div class="border-t border-gray-100 px-5 py-3">{{ $expenses->links() }}</div>
+                @endif
             </section>
         </div>
     </div>

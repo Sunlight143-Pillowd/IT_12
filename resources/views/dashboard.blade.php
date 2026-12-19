@@ -11,9 +11,11 @@
                     {{ __('Admin Dashboard') }}
                 </h1>
 
-                <a href="{{ route('home') }}" class="store-button store-button-light">
-                    <x-store.icon name="arrow-left" /> Go back to Main Dashboard
-                </a>
+                @unless ($isAdmin)
+                    <a href="{{ route('home') }}" class="store-button store-button-light">
+                        <x-store.icon name="arrow-left" /> Go back to Main Dashboard
+                    </a>
+                @endunless
             </div>
         </x-slot>
 
@@ -166,6 +168,9 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                @if ($storeOrders->hasPages())
+                                    <div class="mt-4">{{ $storeOrders->links() }}</div>
+                                @endif
                             </div>
 
                         </div>
@@ -303,6 +308,9 @@
                     @empty
                         <p class="border-t border-gray-100 pt-3 text-sm text-gray-500">No customer build requests yet.</p>
                     @endforelse
+                    @if ($recentCustomerBuilds->hasPages())
+                        <div class="pt-3">{{ $recentCustomerBuilds->links() }}</div>
+                    @endif
                 </section>
 
                 <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -325,6 +333,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @if ($recentSales->hasPages())
+                        <div class="px-5 pb-4">{{ $recentSales->links() }}</div>
+                    @endif
                 </section>
 
                 <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -344,6 +355,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @if ($recentStockIns->hasPages())
+                        <div class="px-5 pb-4">{{ $recentStockIns->links() }}</div>
+                    @endif
                 </section>
             </div>
         </div>
@@ -366,10 +380,6 @@
                     </a>
                 </div>
 
-@php
-    $allOrders = $customerStoreOrders->concat($purchaseHistory)->sortByDesc('created_at');
-@endphp
-
 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
     <div class="p-6 text-gray-900">
         <div class="mb-6 flex items-center justify-between">
@@ -378,11 +388,11 @@
                 <p class="mt-1 text-sm font-medium text-gray-500">Purchase History</p>
             </div>
             <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-green-700">
-                {{ $allOrders->count() }} order(s)
+                {{ $allOrders->total() }} order(s)
             </span>
         </div>
 
-        @if ($allOrders->isEmpty())
+        @if ($allOrders->total() === 0)
             <div class="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-6 text-center">
                 <p class="text-lg font-semibold text-gray-700">No purchases yet.</p>
                 <p class="mt-2 text-sm text-gray-500">Your recent orders and product purchases will appear here.</p>
@@ -439,6 +449,9 @@
                     </div>
                 @endforeach
             </div>
+            @if ($allOrders->hasPages())
+                <div class="pt-4">{{ $allOrders->links() }}</div>
+            @endif
         @endif
     </div>
 </div>
@@ -505,6 +518,9 @@
                 <p class="mt-1 text-sm text-gray-500">Create a custom build and its progress will appear here.</p>
             </div>
         @endforelse
+        @if ($customerBuilds->hasPages())
+            <div class="pt-4">{{ $customerBuilds->links() }}</div>
+        @endif
     </div>
 </section>
                 </div>

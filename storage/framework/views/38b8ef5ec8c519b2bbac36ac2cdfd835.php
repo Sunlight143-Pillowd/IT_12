@@ -37,6 +37,8 @@
                     <div class="sm:text-right">
                         <p class="text-xs font-bold uppercase text-gray-500">Created</p>
                         <p class="mt-1 text-sm text-gray-700"><?php echo e($quotation->created_at->format('M j, Y g:i A')); ?></p>
+                        <p class="mt-3 text-xs font-bold uppercase text-gray-500">Prepared by</p>
+                        <p class="mt-1 text-sm text-gray-700"><?php echo e($quotation->employee?->name ?: 'Not recorded'); ?></p>
                     </div>
                 </div>
 
@@ -53,7 +55,12 @@
                         <tbody>
                             <?php $__currentLoopData = $quotation->items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                 <tr class="border-t border-gray-100">
-                                    <td class="px-3 py-3 font-semibold text-gray-900"><?php echo e($item->product_name); ?></td>
+                                    <td class="px-3 py-3">
+                                        <p class="font-semibold text-gray-900"><?php echo e($item->product_name); ?></p>
+                                        <?php if(filled($item->description)): ?>
+                                            <p class="mt-1 whitespace-pre-line text-xs leading-5 text-gray-600"><?php echo e($item->description); ?></p>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="px-3 py-3">₱<?php echo e(number_format($item->unit_price, 2)); ?></td>
                                     <td class="px-3 py-3"><?php echo e($item->quantity); ?></td>
                                     <td class="px-3 py-3 text-right font-semibold">₱<?php echo e(number_format($item->subtotal, 2)); ?></td>

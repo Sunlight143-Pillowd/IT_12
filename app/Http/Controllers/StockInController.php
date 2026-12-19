@@ -21,7 +21,10 @@ class StockInController extends Controller
     {
         $products = Product::query()->where('is_active', true)->orderBy('name')->get();
         $suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get();
-        $stockIns = StockIn::with('items.product', 'employee', 'supplier')->latest()->limit(20)->get();
+        $stockIns = StockIn::with('items.product', 'employee', 'supplier')
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
 
         return view('stock-in', compact('products', 'stockIns', 'suppliers'));
     }

@@ -10,9 +10,9 @@
 <?php $component->withAttributes([]); ?>
     <?php
         $productTypeOptions = \App\Http\Controllers\InventoryController::productTypeOptions();
-        $lowStockCount = $products->filter(fn ($product) => $product->stock_quantity <= $product->low_stock_threshold)->count();
-        $outOfStockCount = $products->filter(fn ($product) => $product->stock_quantity <= 0)->count();
-        $unitsOnHand = $products->sum('stock_quantity');
+        $lowStockCount = $productSummary->low_stock_count;
+        $outOfStockCount = $productSummary->out_of_stock_count;
+        $unitsOnHand = $productSummary->units_on_hand;
     ?>
 
      <?php $__env->slot('header', null, []); ?> 
@@ -64,7 +64,7 @@
             <section aria-label="Inventory overview" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
                     <p class="text-xs font-bold uppercase tracking-wider text-gray-500">Products listed</p>
-                    <p class="mt-2 text-2xl font-bold tracking-tight text-gray-950"><?php echo e(number_format($products->count())); ?></p>
+                    <p class="mt-2 text-2xl font-bold tracking-tight text-gray-950"><?php echo e(number_format($productSummary->total_products)); ?></p>
                     <p class="mt-1 text-xs text-gray-500">Items matching the current filters</p>
                 </article>
                 <article class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
@@ -276,7 +276,7 @@
                             <h2 class="text-lg font-bold text-gray-950">Stock overview</h2>
                             <p class="mt-1 text-sm text-gray-500">Search the catalog and monitor on-hand quantities and reorder alerts.</p>
                         </div>
-                        <span class="w-fit rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"><?php echo e($products->count()); ?> <?php echo e(\Illuminate\Support\Str::plural('product', $products->count())); ?></span>
+                        <span class="w-fit rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"><?php echo e($products->total()); ?> <?php echo e(\Illuminate\Support\Str::plural('product', $products->total())); ?></span>
                     </div>
 
                     <form method="GET" action="<?php echo e(route('inventory.index')); ?>" class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(16rem,1.5fr)_minmax(10rem,1fr)_minmax(10rem,1fr)_minmax(12rem,1fr)_auto]">
@@ -411,6 +411,9 @@
                             </tbody>
                         </table>
                     </div>
+                <?php endif; ?>
+                <?php if($products->hasPages()): ?>
+                    <div class="border-t border-gray-100 px-5 py-3"><?php echo e($products->links()); ?></div>
                 <?php endif; ?>
                 <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 bg-gray-50/70 px-5 py-3 text-xs text-gray-500">
                     <span>Stock levels update when a stock-in delivery or sale is recorded.</span>

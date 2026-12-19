@@ -110,7 +110,7 @@
                             <p class="mt-1 text-xs text-gray-500">Review builds, update status, and add progress photos.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">{{ count($customerBuildManagement) }}</span>
+                            <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">{{ $customerBuildManagement->total() }}</span>
                             <a href="{{ route('buildpc.customer') }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-green-500 hover:text-green-700">Customer page</a>
                         </div>
                     </div>
@@ -234,6 +234,9 @@
                             <p class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center text-sm text-gray-500">No customer PC builds have been submitted.</p>
                         @endforelse
                     </div>
+                    @if ($customerBuildManagement->hasPages())
+                        <div class="border-t border-gray-100 px-4 py-3">{{ $customerBuildManagement->links() }}</div>
+                    @endif
                 </section>
             </div>
 

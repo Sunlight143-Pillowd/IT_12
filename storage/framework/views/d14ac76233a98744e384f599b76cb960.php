@@ -37,6 +37,46 @@
             </main>
             <?php echo $__env->make('layouts.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
             <?php echo $__env->make('layouts.store-chatbot', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+            <?php if(auth()->guard()->guest()): ?>
+                <?php if (isset($component)) { $__componentOriginal9f64f32e90b9102968f2bc548315018c = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal9f64f32e90b9102968f2bc548315018c = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.modal','data' => ['name' => 'sign-in-required','maxWidth' => 'md','focusable' => true]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('modal'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['name' => 'sign-in-required','maxWidth' => 'md','focusable' => true]); ?>
+                    <section class="p-6" role="dialog" aria-modal="true" aria-labelledby="sign-in-required-title">
+                        <h2 id="sign-in-required-title" class="text-lg font-medium text-gray-900">
+                            Sign in required
+                        </h2>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Please sign in first to add products to your cart.
+                        </p>
+                        <div class="mt-6 flex justify-end gap-3">
+                            <button type="button"
+                                    x-on:click="$dispatch('close')"
+                                    class="store-button store-button-outline">
+                                Continue browsing
+                            </button>
+                            <a href="<?php echo e(route('login')); ?>" class="store-button store-button-lime">
+                                Sign in
+                            </a>
+                        </div>
+                    </section>
+                 <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal9f64f32e90b9102968f2bc548315018c)): ?>
+<?php $attributes = $__attributesOriginal9f64f32e90b9102968f2bc548315018c; ?>
+<?php unset($__attributesOriginal9f64f32e90b9102968f2bc548315018c); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal9f64f32e90b9102968f2bc548315018c)): ?>
+<?php $component = $__componentOriginal9f64f32e90b9102968f2bc548315018c; ?>
+<?php unset($__componentOriginal9f64f32e90b9102968f2bc548315018c); ?>
+<?php endif; ?>
+            <?php endif; ?>
         </div>
         <?php echo $__env->yieldPushContent('scripts'); ?>
     </body>

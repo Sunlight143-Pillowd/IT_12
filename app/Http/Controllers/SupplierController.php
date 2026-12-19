@@ -15,7 +15,8 @@ class SupplierController extends Controller
         $suppliers = Supplier::query()
             ->withCount('stockIns')
             ->orderBy('name')
-            ->get();
+            ->paginate(3)
+            ->withQueryString();
 
         return view('suppliers', compact('suppliers'));
     }

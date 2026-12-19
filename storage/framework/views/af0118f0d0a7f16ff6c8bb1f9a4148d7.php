@@ -142,7 +142,7 @@
                 <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 class="text-xl font-black text-gray-900">PC builds</h2>
-                        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800"><?php echo e($builds->count()); ?> build(s)</span>
+                        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800"><?php echo e($builds->total()); ?> build(s)</span>
                     </div>
                     <?php $__empty_1 = true; $__currentLoopData = $builds; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $build): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <article class="mb-4 rounded-xl border border-gray-200 p-4 last:mb-0">
@@ -189,6 +189,9 @@
                         </article>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <div class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">No builds yet. Start by building your first custom PC.</div>
+                    <?php endif; ?>
+                    <?php if($builds->hasPages()): ?>
+                        <div class="pt-4"><?php echo e($builds->links()); ?></div>
                     <?php endif; ?>
                 </section>
             <?php endif; ?>

@@ -112,9 +112,15 @@
     @if ($account?->isEmployee())
         <nav aria-label="Back office" class="store-staff-navigation store-staff-navigation-single">
             <div class="store-container store-staff-links">
-                <a href="{{ route('home') }}" class="store-brand-link" aria-label="Computer Boss Davao home">
-                    <x-application-logo />
-                </a>
+                @if ($account->isAdmin())
+                    <span class="store-brand-link" role="img" aria-label="Computer Boss Davao">
+                        <x-application-logo />
+                    </span>
+                @else
+                    <a href="{{ route('home') }}" class="store-brand-link" aria-label="Computer Boss Davao home">
+                        <x-application-logo />
+                    </a>
+                @endif
                 <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
                 @foreach ($staffLinks as [$permission, $routeName, $label])
                     @if ($permission === 'staff.directory' ? $account->is_active && $account->isEmployee() : $account->hasPermission($permission))

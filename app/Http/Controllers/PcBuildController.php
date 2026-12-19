@@ -29,9 +29,10 @@ class PcBuildController extends Controller
             ->whereNotNull('user_id')
             ->with(['items.product', 'user', 'sale.items.units'])
             ->latest()
-            ->get();
+            ->paginate(3)
+            ->withQueryString();
 
-        $customerEmails = $customerBuildManagement
+        $customerEmails = $customerBuildManagement->getCollection()
             ->map(fn (PcBuild $build): ?string => $build->user?->email ?: $build->customer_email)
             ->filter()
             ->map(fn (string $email): string => trim($email))
@@ -82,7 +83,8 @@ class PcBuildController extends Controller
                 ->where('user_id', auth()->id())
                 ->with('items.product', 'sale.items.units')
                 ->latest()
-                ->get()
+                ->paginate(3, ['*'], 'build_pc_page')
+                ->withQueryString()
             : collect();
         $products = $this->pcBuildService->availableProducts();
 

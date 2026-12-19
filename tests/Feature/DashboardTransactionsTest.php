@@ -63,6 +63,36 @@ class DashboardTransactionsTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_stock_in_recent_deliveries_shows_five_records_per_page(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+
+        for ($number = 1; $number <= 6; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $receivedAt = now()->subDays($number);
+
+            StockIn::factory()->create([
+                'employee_id' => $admin->id,
+                'supplier_name' => 'Pagination Supplier '.$label,
+                'invoice_number' => 'PAGE-INVOICE-'.$label,
+                'received_at' => $receivedAt,
+                'created_at' => $receivedAt,
+                'updated_at' => $receivedAt,
+            ]);
+        }
+
+        $firstPage = $this->actingAs($admin)->get(route('stock-in.index'));
+
+        $firstPage->assertViewHas('stockIns', fn ($stockIns): bool => $stockIns->perPage() === 5);
+        $firstPage->assertSee('PAGE-INVOICE-01')
+            ->assertSee('PAGE-INVOICE-05')
+            ->assertDontSee('PAGE-INVOICE-06');
+
+        $this->actingAs($admin)
+            ->get(route('stock-in.index', ['page' => 2]))
+            ->assertSee('PAGE-INVOICE-06');
+    }
+
     public function test_pos_lists_supplier_invoices_and_charts_sales_and_accepted_customer_builds(): void
     {
         $employee = $this->userWithRole('owner');

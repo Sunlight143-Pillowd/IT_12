@@ -184,6 +184,9 @@
                         </tbody>
                     </table>
                 </div>
+                @if ($stockIns->hasPages())
+                    <div class="border-t border-gray-100 px-5 py-3">{{ $stockIns->links() }}</div>
+                @endif
             </section>
         </div>
     </div>

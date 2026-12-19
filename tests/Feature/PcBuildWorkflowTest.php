@@ -18,6 +18,39 @@ class PcBuildWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_customer_build_management_shows_three_builds_per_page(): void
+    {
+        $admin = User::factory()->create(['email' => 'admin@davaobosscomputer.com']);
+        $customer = User::factory()->create();
+
+        for ($number = 1; $number <= 4; $number++) {
+            $label = str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $createdAt = now()->subDays($number);
+
+            PcBuild::create([
+                'build_number' => 'PC-PAGE-'.$label,
+                'customer_name' => 'Pagination Build '.$label,
+                'customer_email' => $customer->email,
+                'user_id' => $customer->id,
+                'status' => 'pending',
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+        }
+
+        $firstPage = $this->actingAs($admin)->get(route('buildpc.index'));
+
+        $firstPage->assertViewHas('customerBuildManagement', fn ($builds): bool => $builds->perPage() === 3);
+        $firstPage->assertSee('PC-PAGE-01')
+            ->assertSee('PC-PAGE-03')
+            ->assertDontSee('PC-PAGE-04')
+            ->assertSee('>4</span>', false);
+
+        $this->actingAs($admin)
+            ->get(route('buildpc.index', ['page' => 2]))
+            ->assertSee('PC-PAGE-04');
+    }
+
     public function test_serialized_pc_build_sale_records_named_customer_and_unit_on_receipt(): void
     {
         $user = $this->userWithRole('cashier');
@@ -320,6 +353,36 @@ class PcBuildWorkflowTest extends TestCase
         }
 
         $this->assertDatabaseHas('pc_builds', ['id' => $build->id, 'status' => 'completed']);
+    }
+
+    public function test_customer_build_lists_are_limited_to_three_builds_per_page(): void
+    {
+        $customer = User::factory()->create();
+
+        foreach (range(1, 4) as $number) {
+            PcBuild::create([
+                'build_number' => 'PAGE-BUILD-'.$number,
+                'customer_name' => $customer->name,
+                'customer_email' => $customer->email,
+                'user_id' => $customer->id,
+                'status' => 'pending',
+                'total_cost' => 1000,
+            ]);
+        }
+
+        $buildPage = $this->actingAs($customer)->get(route('buildpc.customer'))->assertOk();
+        $this->assertSame(3, substr_count($buildPage->getContent(), 'Build ID ·'));
+        $buildPage->assertSee('build_pc_page=2', false);
+
+        $buildPageTwo = $this->get(route('buildpc.customer', ['build_pc_page' => 2]))->assertOk();
+        $this->assertSame(1, substr_count($buildPageTwo->getContent(), 'Build ID ·'));
+
+        $dashboardPage = $this->get(route('dashboard'))->assertOk();
+        $this->assertSame(3, substr_count($dashboardPage->getContent(), 'Build ID ·'));
+        $dashboardPage->assertSee('my_pc_builds_page=2', false);
+
+        $dashboardPageTwo = $this->get(route('dashboard', ['my_pc_builds_page' => 2]))->assertOk();
+        $this->assertSame(1, substr_count($dashboardPageTwo->getContent(), 'Build ID ·'));
     }
 
     public function test_guest_can_view_build_pc_but_is_redirected_to_login_when_submitting(): void

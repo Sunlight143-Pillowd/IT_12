@@ -21,8 +21,9 @@
 
                 </h1>
 
-                <a href="<?php echo e(route('home')); ?>" class="store-button store-button-light">
-                    <?php if (isset($component)) { $__componentOriginal20d0f02a197ba5f09810c743e2b069f7 = $component; } ?>
+                <?php if (! ($isAdmin)): ?>
+                    <a href="<?php echo e(route('home')); ?>" class="store-button store-button-light">
+                        <?php if (isset($component)) { $__componentOriginal20d0f02a197ba5f09810c743e2b069f7 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal20d0f02a197ba5f09810c743e2b069f7 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.store.icon','data' => ['name' => 'arrow-left']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('store.icon'); ?>
@@ -42,7 +43,8 @@
 <?php $component = $__componentOriginal20d0f02a197ba5f09810c743e2b069f7; ?>
 <?php unset($__componentOriginal20d0f02a197ba5f09810c743e2b069f7); ?>
 <?php endif; ?> Go back to Main Dashboard
-                </a>
+                    </a>
+                <?php endif; ?>
             </div>
          <?php $__env->endSlot(); ?>
 
@@ -198,6 +200,9 @@
                                         </tbody>
                                     </table>
                                 </div>
+                                <?php if($storeOrders->hasPages()): ?>
+                                    <div class="mt-4"><?php echo e($storeOrders->links()); ?></div>
+                                <?php endif; ?>
                             </div>
 
                         </div>
@@ -225,9 +230,9 @@
                                 ['warranty.verify', 'warranty.index', 'Warranty & Service', 'Verify coverage and update cases'],
                                 ['expenses.manage', 'expenses.index', 'Expenses', 'Record business expenses'],
                                 ['reports.view', 'reports.index', 'Reports', 'Generate period reports'],
-                                ['employees.manage', 'employees.index', 'Employees & Roles', 'Manage accounts and permissions'],
+                                ['staff.directory', 'employees.index', 'Staff Directory', 'View and maintain staff directory entries'],
                             ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$permission, $routeName, $title, $description]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <?php if(Auth::user()->hasPermission($permission)): ?>
+                                <?php if($permission === 'staff.directory' ? Auth::user()->is_active && Auth::user()->isEmployee() : Auth::user()->hasPermission($permission)): ?>
                                     <a href="<?php echo e(route($routeName)); ?>" class="rounded-lg border border-gray-200 bg-gray-50 p-4 transition hover:border-green-600 hover:bg-green-50">
                                         <p class="font-bold text-gray-900"><?php echo e($title); ?></p>
                                         <p class="text-sm text-gray-500"><?php echo e($description); ?></p>
@@ -336,6 +341,9 @@
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <p class="border-t border-gray-100 pt-3 text-sm text-gray-500">No customer build requests yet.</p>
                     <?php endif; ?>
+                    <?php if($recentCustomerBuilds->hasPages()): ?>
+                        <div class="pt-3"><?php echo e($recentCustomerBuilds->links()); ?></div>
+                    <?php endif; ?>
                 </section>
 
                 <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -358,6 +366,9 @@
                             </tbody>
                         </table>
                     </div>
+                    <?php if($recentSales->hasPages()): ?>
+                        <div class="px-5 pb-4"><?php echo e($recentSales->links()); ?></div>
+                    <?php endif; ?>
                 </section>
 
                 <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -377,6 +388,9 @@
                             </tbody>
                         </table>
                     </div>
+                    <?php if($recentStockIns->hasPages()): ?>
+                        <div class="px-5 pb-4"><?php echo e($recentStockIns->links()); ?></div>
+                    <?php endif; ?>
                 </section>
             </div>
         </div>
@@ -399,10 +413,6 @@
                     </a>
                 </div>
 
-<?php
-    $allOrders = $customerStoreOrders->concat($purchaseHistory)->sortByDesc('created_at');
-?>
-
 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
     <div class="p-6 text-gray-900">
         <div class="mb-6 flex items-center justify-between">
@@ -411,11 +421,11 @@
                 <p class="mt-1 text-sm font-medium text-gray-500">Purchase History</p>
             </div>
             <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-green-700">
-                <?php echo e($allOrders->count()); ?> order(s)
+                <?php echo e($allOrders->total()); ?> order(s)
             </span>
         </div>
 
-        <?php if($allOrders->isEmpty()): ?>
+        <?php if($allOrders->total() === 0): ?>
             <div class="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-6 text-center">
                 <p class="text-lg font-semibold text-gray-700">No purchases yet.</p>
                 <p class="mt-2 text-sm text-gray-500">Your recent orders and product purchases will appear here.</p>
@@ -475,6 +485,9 @@
                     </div>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </div>
+            <?php if($allOrders->hasPages()): ?>
+                <div class="pt-4"><?php echo e($allOrders->links()); ?></div>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>
@@ -541,6 +554,9 @@
                 <p class="font-semibold text-gray-800">No PC builds yet.</p>
                 <p class="mt-1 text-sm text-gray-500">Create a custom build and its progress will appear here.</p>
             </div>
+        <?php endif; ?>
+        <?php if($customerBuilds->hasPages()): ?>
+            <div class="pt-4"><?php echo e($customerBuilds->links()); ?></div>
         <?php endif; ?>
     </div>
 </section>

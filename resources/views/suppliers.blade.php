@@ -67,6 +67,9 @@
                         <p class="p-5 text-sm text-gray-500">No suppliers have been added.</p>
                     @endforelse
                 </div>
+                @if ($suppliers->hasPages())
+                    <div class="border-t border-gray-100 px-5 py-3">{{ $suppliers->links() }}</div>
+                @endif
             </section>
         </div>
     </div>

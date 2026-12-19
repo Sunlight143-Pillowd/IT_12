@@ -12,6 +12,7 @@ use App\Models\StoreOrder;
 use App\Support\SerialNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -66,21 +67,28 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
         $topSellingMaxUnits = max(1, (int) $topSellingProducts->max('units_sold'));
-        $recentSales = Sale::with('items')->withCount('items')->latest()->limit(10)->get();
-        $recentStockIns = StockIn::withCount('items')->latest()->limit(10)->get();
+        $recentSales = Sale::with('items')
+            ->withCount('items')
+            ->latest()
+            ->paginate(5, ['*'], 'recent_sales_page')
+            ->withQueryString();
+        $recentStockIns = StockIn::withCount('items')
+            ->latest()
+            ->paginate(5, ['*'], 'stock_in_transactions_page')
+            ->withQueryString();
         $storeOrders = $user?->canManageOrders()
             ? StoreOrder::with('items.product', 'sale')
                 ->latest()
-                ->limit(10)
-                ->get()
+                ->paginate(3, ['*'], 'customer_orders_page')
+                ->withQueryString()
             : collect();
         $recentCustomerBuilds = $user?->canManageOrders()
             ? PcBuild::query()
                 ->whereNotNull('user_id')
                 ->with('user')
                 ->latest()
-                ->limit(5)
-                ->get()
+                ->paginate(3, ['*'], 'customer_build_requests_page')
+                ->withQueryString()
             : collect();
         $customerStoreOrders = $user && ! $user->canManageOrders()
             ? StoreOrder::with('items')
@@ -96,7 +104,8 @@ class DashboardController extends Controller
             ? PcBuild::with('items.product')
                 ->where('user_id', $user->id)
                 ->latest()
-                ->get()
+                ->paginate(3, ['*'], 'my_pc_builds_page')
+                ->withQueryString()
             : collect();
         $purchaseHistory = $user
             ? Sale::where(function ($query) use ($user) {
@@ -109,6 +118,20 @@ class DashboardController extends Controller
                 ->orderByDesc('created_at')
                 ->get()
             : collect();
+        $allOrders = $customerStoreOrders->concat($purchaseHistory)->sortByDesc('created_at')->values();
+        $ordersPageName = 'my_store_orders_page';
+        $currentOrdersPage = LengthAwarePaginator::resolveCurrentPage($ordersPageName);
+        $allOrders = new LengthAwarePaginator(
+            $allOrders->forPage($currentOrdersPage, 3)->values(),
+            $allOrders->count(),
+            3,
+            $currentOrdersPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'pageName' => $ordersPageName,
+            ],
+        );
+        $allOrders->withQueryString();
 
         return view('dashboard', [
             'isAdmin' => $user?->isAdmin() ?? false,
@@ -131,9 +154,8 @@ class DashboardController extends Controller
             'recentStockIns' => $recentStockIns,
             'storeOrders' => $storeOrders,
             'recentCustomerBuilds' => $recentCustomerBuilds,
-            'customerStoreOrders' => $customerStoreOrders,
+            'allOrders' => $allOrders,
             'customerBuilds' => $customerBuilds,
-            'purchaseHistory' => $purchaseHistory,
         ]);
     }
 

@@ -24,7 +24,8 @@ class EmployeeController extends Controller
             ->whereHas('role', fn ($query) => $query->where('slug', '!=', 'customer'))
             ->where('is_active', $status === 'active')
             ->orderBy('name')
-            ->get();
+            ->paginate(5)
+            ->withQueryString();
         $roles = Role::query()->where('slug', '!=', 'customer')->orderBy('name')->get();
         $canManageEmployees = $actor->hasPermission('employees.manage');
 

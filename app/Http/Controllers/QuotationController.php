@@ -39,7 +39,7 @@ class QuotationController extends Controller
                 });
             })
             ->latest()
-            ->paginate(15)
+            ->paginate(5)
             ->withQueryString();
 
         return view('quotations', compact('quotations', 'search'));
